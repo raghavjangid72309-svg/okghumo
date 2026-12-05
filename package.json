@@ -1,0 +1,24 @@
+{
+  "name": "rushdesk",
+  "version": "1.0.0",
+  "description": "AI WhatsApp desk for adventure operators (hackathon concept)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "chat": "node --env-file-if-exists=.env src/cli.js",
+    "qr": "node --env-file-if-exists=.env src/wa-qr.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@google/genai": "^3.7.0",
+    "@whiskeysockets/baileys": "^7.0.2",
+    "express": "^5.1.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

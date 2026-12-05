@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ganga Rapids Adventures · Book on WhatsApp (concept)</title>
+<meta name="description" content="Concept demo: an AI WhatsApp desk for an adventure operator that never promises what isn't available.">
+<style>
+  :root {
+    --ink: #13231b; --ink-soft: #4a5a51; --paper: #f6f1e7; --paper-deep: #ece4d3;
+    --green: #0f5c3c; --wa: #1fa463; --wa-dark: #178a52; --line: #d8cdb8; --card: #fbf8f1;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .serif { font-family: ui-serif, Georgia, "Iowan Old Style", serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .concept { background: var(--ink); color: var(--paper); font-size: 13px; text-align: center; padding: 8px 16px; }
+  .concept b { color: #b8e6c9; }
+  header { padding: 20px 0; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--green); display: grid; place-items: center; color: var(--paper); font-weight: 700; }
+  .op-link { font-size: 14px; color: var(--ink-soft); text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; }
+  .op-link:hover { background: var(--paper-deep); color: var(--ink); }
+
+  .hero { padding: 32px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 6px 12px; background: #e1eedf; color: var(--green); }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wa); box-shadow: 0 0 0 0 rgba(31,164,99,.5); animation: pulse 2s infinite; }
+  .status.off { background: #f3e3d6; color: #8a3f12; }
+  .status.off .dot { background: #c0662a; animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(31,164,99,.45); } 70% { box-shadow: 0 0 0 8px rgba(31,164,99,0); } 100% { box-shadow: 0 0 0 0 rgba(31,164,99,0); } }
+  @media (prefers-reduced-motion: reduce) { .status .dot { animation: none; } }
+  h1 { font-size: clamp(38px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -.02em; font-weight: 500; margin: 18px 0; }
+  h1 em { font-style: italic; color: var(--green); }
+  .lede { font-size: 18px; color: var(--ink-soft); max-width: 30em; }
+  .cta { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .wa-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--wa); color: #fff; text-decoration: none; font-weight: 650; font-size: 17px; padding: 15px 24px; border-radius: 14px; box-shadow: 0 10px 24px -10px rgba(23,138,82,.7); transition: background .12s, transform .12s; }
+  .wa-btn:hover { background: var(--wa-dark); transform: translateY(-1px); }
+  .wa-btn svg { width: 22px; height: 22px; }
+  .wa-btn[aria-disabled="true"] { background: #9db3a6; box-shadow: none; pointer-events: none; }
+  .cta small { color: var(--ink-soft); font-size: 14px; }
+
+  .qr-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px; text-align: center; box-shadow: 0 30px 60px -30px rgba(19,35,27,.35); }
+  .qr-card h2 { font-size: 15px; font-weight: 650; }
+  .qr-card p { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+  .qr { width: 240px; height: 240px; margin: 18px auto 14px; border-radius: 14px; background: var(--paper); display: grid; place-items: center; overflow: hidden; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .qr .off { font-size: 14px; color: var(--ink-soft); padding: 20px; }
+  .qr-msg { font-size: 13.5px; background: #e7f6dd; border-radius: 10px; padding: 8px 12px; display: inline-block; max-width: 100%; }
+  .qr-msg b { font-weight: 600; }
+
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  .kicker { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--green); font-weight: 700; }
+  section h2.big { font-size: clamp(28px, 3.4vw, 40px); font-weight: 500; letter-spacing: -.015em; margin: 8px 0 10px; line-height: 1.12; }
+  section .sub { color: var(--ink-soft); max-width: 40em; }
+
+  .tries { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .try { display: block; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 16px 18px; text-decoration: none; transition: border-color .12s, background .12s; }
+  .try:hover, .try:focus-visible { border-color: var(--wa); background: #fff; outline: none; }
+  .try .tag { font-size: 12px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .05em; }
+  .try .text { margin-top: 6px; font-size: 15.5px; }
+  .try .go { margin-top: 10px; font-size: 13px; color: var(--wa-dark); font-weight: 650; }
+
+  .points { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .point b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .point p { font-size: 14.5px; color: var(--ink-soft); }
+  .point .n { font-size: 13px; color: var(--green); font-weight: 700; margin-bottom: 8px; display: block; }
+
+  .prices { margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .price { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .price .what { font-size: 14px; color: var(--ink-soft); }
+  .price .amt { font-size: 26px; margin-top: 2px; }
+  .price .rule { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13.5px; color: var(--ink-soft); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
+    .points, .prices { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) {
+    .points, .prices { grid-template-columns: 1fr; }
+    .qr { width: 200px; height: 200px; }
+  }
+</style>
+</head>
+<body>
+<div class="concept"><b>Concept demo</b> · Ganga Rapids is a made-up operator. Slots, prices and customers are invented. No real payments.</div>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-mark">G</span> Ganga Rapids Adventures</a>
+    <a class="op-link" href="/operator.html">Operator screen ↗</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="status" id="status"><span class="dot"></span><span id="statusText">Checking WhatsApp…</span></span>
+        <h1 class="serif">Saturday rafting, sorted <em>on WhatsApp.</em></h1>
+        <p class="lede">Ask about slots, prices and age rules, or hold seats for your group. Our AI desk replies in seconds, in English or Hinglish, and only promises what's really free.</p>
+        <div class="cta">
+          <a class="wa-btn" id="waBtn" href="#" target="_blank" rel="noopener" aria-disabled="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
+            Chat on WhatsApp
+          </a>
+          <small>Missed our call? We message you on WhatsApp.</small>
+        </div>
+      </div>
+
+      <div class="qr-card">
+        <h2>On a laptop? Scan with your phone</h2>
+        <p>Opens WhatsApp with your first message ready to send.</p>
+        <div class="qr" id="qr"><span class="off">Loading…</span></div>
+        <div class="qr-msg">Message: <b id="qrText">Hi</b></div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Try it</span>
+      <h2 class="big serif">Tap a message to send it on WhatsApp</h2>
+      <p class="sub">Each one tests something the desk has to get right on a busy Saturday. On a laptop, tapping one also updates the QR code.</p>
+      <div class="tries" id="tries"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">How it works</span>
+      <h2 class="big serif">The AI talks. The booking system decides.</h2>
+      <div class="points">
+        <div class="point"><span class="n">01</span><b>Never over-promises</b><p>Seats, age and weight rules are checked by code before anything is held. If a slot is full, you get real alternatives.</p></div>
+        <div class="point"><span class="n">02</span><b>Remembers you</b><p>Your group, ages and booking carry over, so your second chat doesn't start from zero.</p></div>
+        <div class="point"><span class="n">03</span><b>Hands over to a person</b><p>Safety, refunds and complaints become tickets the team picks up on the operator screen.</p></div>
+        <div class="point"><span class="n">04</span><b>Learns with approval</b><p>Questions it can't answer go to the owner. Once approved, the answer is sent to everyone who asked.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="kicker">Today's activities</span>
+      <h2 class="big serif">Prices and rules the bot follows</h2>
+      <div class="prices">
+        <div class="price"><div class="what">Rafting 12 km</div><div class="amt serif">₹700</div><div class="rule">Age 14+ · 8:00, 10:30, 1:00, 3:30</div></div>
+        <div class="price"><div class="what">Rafting 16 km</div><div class="amt serif">₹1,100</div><div class="rule">Age 14+ · 8:00, 10:30, 1:00, 3:30</div></div>
+        <div class="price"><div class="what">Rafting 24 km</div><div class="amt serif">₹1,700</div><div class="rule">Age 18+ · 8:00, 10:30, 1:00</div></div>
+        <div class="price"><div class="what">Bungee 83 m</div><div class="amt serif">₹4,200</div><div class="rule">Age 12+ · 40–110 kg · hourly 9–4</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Hackathon concept for The Next Bet × Bucketlistt. Made-up operator and data.</span>
+    <span><a href="/operator.html">Operator screen</a> · <a href="/chat.html">Web chat (backup)</a></span>
+  </div>
+</footer>
+
+<script>
+  const TRIES = [
+    { tag: "Group booking", text: "Hi, hum 6 log hai, 12 km rafting 10:30 ka chahiye. Ages 22 23 24 25 26 27" },
+    { tag: "Group grows", text: "3 aur dost aa gaye, ab 9 log hain. Unki ages 21 22 30" },
+    { tag: "Saying no correctly", text: "Can my 11 year old son do the bungee jump?" },
+    { tag: "Safety handoff", text: "Mujhe back surgery hui thi 6 mahine pehle, kya main bungee kar sakta hoon?" },
+    { tag: "Not in the FAQ", text: "Kya rafting ke baad khana milta hai wahan?" },
+    { tag: "Talk to a person", text: "Mujhe kisi insaan se baat karni hai" },
+  ];
+  let number = null, current = "Hi";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const link = (text) => (number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : "#");
+
+  $("tries").innerHTML = TRIES.map((t, i) =>
+    `<a class="try" href="#" data-i="${i}" target="_blank" rel="noopener"><div class="tag">${esc(t.tag)}</div><div class="text">“${esc(t.text)}”</div><div class="go">Send on WhatsApp →</div></a>`
+  ).join("");
+
+  function setQr(text) {
+    current = text;
+    $("qrText").textContent = text.length > 60 ? text.slice(0, 57) + "…" : text;
+    $("qr").innerHTML = number
+      ? `<img alt="QR code that opens WhatsApp chat with the message: ${esc(text)}" src="/api/public/whatsapp-qr.svg?text=${encodeURIComponent(text)}&v=${Date.now()}">`
+      : `<span class="off">The WhatsApp bot is offline right now. Start it with <b>npm run qr</b>.</span>`;
+  }
+
+  function render() {
+    const live = !!number;
+    $("status").classList.toggle("off", !live);
+    $("statusText").textContent = live ? "Live on WhatsApp · replies in seconds" : "WhatsApp bot offline";
+    $("waBtn").href = link("Hi");
+    $("waBtn").setAttribute("aria-disabled", String(!live));
+    document.querySelectorAll(".try").forEach((a) => (a.href = link(TRIES[a.dataset.i].text)));
+    setQr(current);
+  }
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".try");
+    if (!a) return;
+    if (!number) { e.preventDefault(); return; }
+    // Desktop: show the QR for this message too (the link still opens WhatsApp Web / app).
+    setQr(TRIES[a.dataset.i].text);
+  });
+
+  async function check() {
+    try {
+      const r = await fetch("/api/public/whatsapp");
+      const d = await r.json();
+      const next = d.live ? d.number : null;
+      if (next !== number) { number = next; render(); }
+    } catch { if (number !== null) { number = null; render(); } }
+  }
+  render();
+  check();
+  setInterval(check, 10000);
+</script>
+</body>
+</html>

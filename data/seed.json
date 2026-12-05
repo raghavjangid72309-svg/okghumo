@@ -1,0 +1,364 @@
+{
+ "_note": "CONCEPT / DEMO DATA. Made-up customers, emails (example.com) and numbers in the 919000000xxx range. Not real people. Stands in for the Bucketlistt customer API.",
+ "customers": [
+  {
+   "phone": "919000000001",
+   "name": "Ananya Sharma",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Delhi",
+    "email": "ananya.s@example.com",
+    "memberSince": "2025-03",
+    "tier": "Gold",
+    "walletPoints": 1840,
+    "preferredLanguage": "Hinglish",
+    "pastTrips": [
+     {
+      "date": "2025-04-12",
+      "activity": "Rafting 16 km",
+      "operator": "Ganga Rapids",
+      "people": 4,
+      "rating": 5,
+      "review": "Guide Ramesh was amazing"
+     },
+     {
+      "date": "2025-10-05",
+      "activity": "Camping + rafting 24 km",
+      "operator": "Ganga Rapids",
+      "people": 2,
+      "rating": 4,
+      "review": "Loved the bonfire"
+     }
+    ],
+    "preferences": "Prefers afternoon slots; travels with college friends",
+    "notes": "Booked today's trip via the Bucketlistt app"
+   }
+  },
+  {
+   "phone": "919000000002",
+   "name": "Rohit Mehta",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Ahmedabad",
+    "email": "rohit.mehta@example.com",
+    "memberSince": "2026-01",
+    "tier": "Silver",
+    "walletPoints": 620,
+    "preferredLanguage": "English",
+    "pastTrips": [
+     {
+      "date": "2026-02-14",
+      "activity": "Paragliding Bir",
+      "operator": "Partner operator",
+      "people": 1,
+      "rating": 5,
+      "review": "Smooth booking"
+     }
+    ],
+    "preferences": "Corporate offsite organiser; needs GST invoice",
+    "notes": "Group of 8 colleagues, first time rafting"
+   }
+  },
+  {
+   "phone": "919000000003",
+   "name": "Sneha Kapoor",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Chandigarh",
+    "email": "sneha.k@example.com",
+    "memberSince": "2024-11",
+    "tier": "Platinum",
+    "walletPoints": 3950,
+    "preferredLanguage": "English",
+    "pastTrips": [
+     {
+      "date": "2025-06-02",
+      "activity": "Bungee 83 m",
+      "operator": "Ganga Rapids",
+      "people": 1,
+      "rating": 5,
+      "review": "Scary but best day ever"
+     },
+     {
+      "date": "2025-12-20",
+      "activity": "Rafting 12 km",
+      "operator": "Ganga Rapids",
+      "people": 3,
+      "rating": 5
+     }
+    ],
+    "preferences": "Adrenaline lover; vegetarian",
+    "notes": "Repeat customer, wants a jump video"
+   }
+  },
+  {
+   "phone": "919000000006",
+   "name": "Karan Malhotra",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Mumbai",
+    "email": "karan.m@example.com",
+    "memberSince": "2025-08",
+    "tier": "Silver",
+    "walletPoints": 410,
+    "preferredLanguage": "Hinglish",
+    "pastTrips": [
+     {
+      "date": "2025-09-21",
+      "activity": "Rafting 12 km",
+      "operator": "Ganga Rapids",
+      "people": 5,
+      "rating": 3,
+      "review": "Pickup was 30 min late"
+     }
+    ],
+    "preferences": "Budget conscious; asks for discounts",
+    "notes": "Had a late pickup complaint last time; be extra careful"
+   }
+  },
+  {
+   "phone": "919000000007",
+   "name": "Priya Nair",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Bengaluru",
+    "email": "priya.nair@example.com",
+    "memberSince": "2026-04",
+    "tier": "Blue",
+    "walletPoints": 120,
+    "preferredLanguage": "English",
+    "pastTrips": [],
+    "preferences": "Travelling with parents (58, 61) and a 13 year old",
+    "notes": "Signed up, never booked yet"
+   }
+  },
+  {
+   "phone": "919000000008",
+   "name": "Arjun Verma",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Jaipur",
+    "email": "arjun.v@example.com",
+    "memberSince": "2025-05",
+    "tier": "Gold",
+    "walletPoints": 2210,
+    "preferredLanguage": "Hinglish",
+    "pastTrips": [
+     {
+      "date": "2025-05-18",
+      "activity": "Rafting 24 km",
+      "operator": "Ganga Rapids",
+      "people": 6,
+      "rating": 5,
+      "review": "Best rapids"
+     },
+     {
+      "date": "2026-03-09",
+      "activity": "Bungee 83 m",
+      "operator": "Ganga Rapids",
+      "people": 2,
+      "rating": 4
+     }
+    ],
+    "preferences": "Likes the longest rafting stretch; early morning",
+    "notes": "Has a 5% loyalty coupon (demo): LOYAL5"
+   }
+  },
+  {
+   "phone": "919000000009",
+   "name": "Meera Iyer",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Pune",
+    "email": "meera.i@example.com",
+    "memberSince": "2026-06",
+    "tier": "Blue",
+    "walletPoints": 60,
+    "preferredLanguage": "English",
+    "pastTrips": [],
+    "preferences": "Solo female traveller; asks about safety",
+    "notes": "First adventure trip"
+   }
+  },
+  {
+   "phone": "919000000010",
+   "name": "Vikas Gupta",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Lucknow",
+    "email": "vikas.g@example.com",
+    "memberSince": "2025-12",
+    "tier": "Silver",
+    "walletPoints": 530,
+    "preferredLanguage": "Hindi",
+    "pastTrips": [
+     {
+      "date": "2026-01-03",
+      "activity": "Rafting 16 km",
+      "operator": "Ganga Rapids",
+      "people": 10,
+      "rating": 4,
+      "review": "Group discount mila"
+     }
+    ],
+    "preferences": "School/college group trips (10+ people)",
+    "notes": "Usually pays the 20% advance by UPI"
+   }
+  },
+  {
+   "phone": "919000000011",
+   "name": "Fatima Sheikh",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Hyderabad",
+    "email": "fatima.s@example.com",
+    "memberSince": "2025-07",
+    "tier": "Gold",
+    "walletPoints": 1500,
+    "preferredLanguage": "English",
+    "pastTrips": [
+     {
+      "date": "2025-07-30",
+      "activity": "Bungee 83 m",
+      "operator": "Ganga Rapids",
+      "people": 1,
+      "rating": 2,
+      "review": "Jump cancelled due to rain, refund took 6 days"
+     }
+    ],
+    "preferences": "Wants to retry bungee",
+    "notes": "Had a weather cancellation; refunded on time"
+   }
+  },
+  {
+   "phone": "919000000012",
+   "name": "Dev Patel",
+   "registered": true,
+   "profile": {
+    "source": "Bucketlistt customer directory (demo)",
+    "city": "Surat",
+    "email": "dev.p@example.com",
+    "memberSince": "2026-05",
+    "tier": "Blue",
+    "walletPoints": 90,
+    "preferredLanguage": "Hinglish",
+    "pastTrips": [],
+    "preferences": "Weight 112 kg (above bungee limit)",
+    "notes": "Asked about bungee before; suggest rafting instead"
+   }
+  }
+ ],
+ "bookings": [
+  {
+   "id": "B-1001",
+   "phone": "919000000001",
+   "activity": "raft16",
+   "slot": "15:30",
+   "people": 4,
+   "ages": [
+    27,
+    28,
+    30,
+    25
+   ],
+   "status": "confirmed",
+   "source": "Bucketlistt"
+  },
+  {
+   "id": "B-1002",
+   "phone": "919000000002",
+   "activity": "raft12",
+   "slot": "10:30",
+   "people": 8,
+   "ages": [],
+   "status": "confirmed",
+   "source": "Bucketlistt"
+  },
+  {
+   "id": "B-1003",
+   "phone": "919000000003",
+   "activity": "bungee83",
+   "slot": "15:00",
+   "people": 1,
+   "ages": [
+    29
+   ],
+   "weights": [
+    58
+   ],
+   "status": "confirmed",
+   "source": "Bucketlistt"
+  },
+  {
+   "id": "B-1004",
+   "phone": "919000000004",
+   "activity": "raft12",
+   "slot": "15:30",
+   "people": 8,
+   "ages": [],
+   "status": "confirmed",
+   "source": "Walk-in"
+  },
+  {
+   "id": "B-1005",
+   "phone": "919000000005",
+   "activity": "bungee83",
+   "slot": "11:00",
+   "people": 8,
+   "ages": [],
+   "status": "confirmed",
+   "source": "Bucketlistt"
+  },
+  {
+   "id": "B-1006",
+   "phone": "919000000008",
+   "activity": "raft24",
+   "slot": "08:00",
+   "people": 3,
+   "ages": [
+    29,
+    31,
+    27
+   ],
+   "status": "confirmed",
+   "source": "Bucketlistt"
+  },
+  {
+   "id": "B-1007",
+   "phone": "919000000010",
+   "activity": "raft16",
+   "slot": "10:30",
+   "people": 12,
+   "ages": [],
+   "status": "confirmed",
+   "source": "Bucketlistt"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is swimming required for rafting?",
+   "a": "No. A life jacket and helmet are compulsory and our guides brief everyone before the trip."
+  },
+  {
+   "q": "What should I wear for rafting?",
+   "a": "Quick-dry clothes, shorts or track pants, and floaters or sports sandals. Avoid jeans and cotton. Carry a change of clothes."
+  },
+  {
+   "q": "Can I carry my phone on the raft?",
+   "a": "Not recommended. Leave valuables in our free locker at the rafting point. Add a GoPro video for ₹500 per raft."
+  },
+  {
+   "q": "Is there parking at the rafting point?",
+   "a": "Yes, free parking at the Shivpuri rafting point."
+  }
+ ]
+}

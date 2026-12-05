@@ -1,0 +1,548 @@
+// The bot's brain. The AI talks; the code decides.
+// - The AI reads the customer's message and returns a reply plus structured "actions".
+// - Code checks every booking against real seats and safety rules before anything is promised.
+// - Anything the bot can't handle becomes a ticket for a human, so no customer is left unanswered.
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { GoogleGenAI, Type } from "@google/genai";
+import * as S from "./store.js";
+
+const op = S.operator;
+const A = op.activities;
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+// If the main model is busy (503) or returns broken output, try these next so the customer always gets an answer.
+const MODELS = [MODEL, ...(process.env.GEMINI_FALLBACKS || "gemini-3.5-flash,gemini-2.5-flash,gemini-flash-lite-latest").split(",").map((m) => m.trim())]
+  .filter((m, i, a) => m && a.indexOf(m) === i);
+const KNOWLEDGE_FILE = fileURLToPath(new URL("../data/knowledge.md", import.meta.url));
+
+let gemini;
+const ai = () => (gemini ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }));
+
+export const fmtSlot = (s) => {
+  const [h, m] = s.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+const rupees = (n) => "₹" + n.toLocaleString("en-IN");
+const ACTIVE = ["confirmed", "hold", "needs_reschedule"];
+
+// ---------- delivery to the customer (web / WhatsApp / Meta) ----------
+export function sendToCustomer(phone, text, from = "bot") {
+  const c = S.getCustomer(phone);
+  // Made-up demo numbers (919000000xxx) may belong to real people: never message them on a real channel.
+  const demoNumber = /^9190000000\d\d$/.test(phone);
+  const channel = demoNumber ? "web" : c.channel || "web";
+  const msg = S.addMessage(phone, channel, from, text);
+  if (channel === "whatsapp") {
+    S.getDb().outbox.push({ id: S.nextId("out", "O"), phone, text, channel, at: Date.now() });
+  } else if (channel === "meta") {
+    import("./whatsapp.js").then((w) => w.sendText(phone, text)).catch((e) => console.error("Meta send failed:", e.message));
+  }
+  return msg;
+}
+
+// ---------- tickets ----------
+export function createTicket(phone, reason, summary, urgent = false) {
+  const db = S.getDb();
+  const open = db.tickets.find((t) => t.phone === phone && t.reason === reason && t.status !== "resolved");
+  if (open) {
+    open.summary += `\n• ${summary}`;
+    open.updatedAt = Date.now();
+    if (urgent) open.urgent = true;
+    return { ticket: open, isNew: false };
+  }
+  const c = S.getCustomer(phone);
+  const ticket = {
+    id: S.nextId("ticket", "T"),
+    phone,
+    name: c.name,
+    reason,
+    summary,
+    urgent: urgent || reason === "safety_question",
+    status: "open",
+    assignee: null,
+    notes: [],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  db.tickets.push(ticket);
+  S.logEvent("ticket", `${ticket.id} ${reason.replace(/_/g, " ")}: ${summary}`, phone);
+  return { ticket, isNew: true };
+}
+
+// ---------- FAQ gaps ----------
+const words = (s) => new Set(s.toLowerCase().replace(/[^a-z0-9ऀ-ॿ ]/g, " ").split(/\s+/).filter((w) => w.length > 2));
+function similar(a, b) {
+  const x = words(a), y = words(b);
+  if (!x.size || !y.size) return 0;
+  let common = 0;
+  for (const w of x) if (y.has(w)) common++;
+  return common / Math.min(x.size, y.size);
+}
+function recordUnanswered(phone, question) {
+  const db = S.getDb();
+  const hit = db.faqSuggestions.find((s) => s.status === "pending" && similar(s.question, question) >= 0.6);
+  if (hit) {
+    hit.count += 1;
+    if (hit.examples.length < 5) hit.examples.push(question);
+    hit.lastAskedAt = Date.now();
+    hit.phones ??= [];
+    if (!hit.phones.includes(phone)) hit.phones.push(phone);
+  } else {
+    db.faqSuggestions.push({
+      id: S.nextId("sugg", "Q"),
+      question,
+      examples: [question],
+      count: 1,
+      status: "pending",
+      phones: [phone],
+      createdAt: Date.now(),
+      lastAskedAt: Date.now(),
+    });
+  }
+  S.logEvent("faq_gap", `Unanswered: "${question}"`, phone);
+}
+
+// ---------- booking rules (code, not AI) ----------
+function freeSlots(activity, people, excludeId, afterSlot = null) {
+  return A[activity].slots.filter(
+    (s) =>
+      (!afterSlot || s > afterSlot) &&
+      !S.isCancelled(activity, s) &&
+      A[activity].capacity - S.seatsTaken(activity, s, excludeId) >= people,
+  );
+}
+
+function checkBooking(req, existingId) {
+  const a = A[req.activity];
+  const problems = [];
+  if (!a) return { ok: false, problems: [`we don't offer "${req.activity}"`] };
+  if (!a.slots.includes(req.slot)) problems.push(`${a.name} has no ${req.slot} slot (slots: ${a.slots.map(fmtSlot).join(", ")})`);
+  else if (S.isCancelled(req.activity, req.slot)) problems.push(`the ${fmtSlot(req.slot)} ${a.name} slot is cancelled today`);
+  const people = Math.max(0, Math.floor(req.people || 0));
+  if (people < 1) problems.push("number of people is missing");
+
+  const ages = (req.ages || []).filter((n) => Number.isFinite(n));
+  const missing = [];
+  if (people && ages.length < people) missing.push(`age of all ${people} people (have ${ages.length})`);
+  const tooYoung = ages.filter((x) => x < a.minAge);
+  if (tooYoung.length) problems.push(`minimum age for ${a.name} is ${a.minAge}: ${tooYoung.join(", ")} years can't join`);
+
+  let guardian = false;
+  if (a.maxWeightKg) {
+    const kg = (req.weights_kg || []).filter((n) => Number.isFinite(n));
+    if (people && kg.length < people) missing.push(`weight of all ${people} people (have ${kg.length})`);
+    const bad = kg.filter((w) => w < a.minWeightKg || w > a.maxWeightKg);
+    if (bad.length) problems.push(`bungee weight limit is ${a.minWeightKg}–${a.maxWeightKg} kg: ${bad.join(", ")} kg can't jump`);
+    guardian = ages.some((x) => x < (a.guardianUnder || 0));
+  }
+
+  let left = null;
+  if (!problems.length && a.slots.includes(req.slot)) {
+    left = a.capacity - S.seatsTaken(req.activity, req.slot, existingId);
+    if (people > left) problems.push(`only ${Math.max(0, left)} seats left at ${fmtSlot(req.slot)}, your group is ${people}`);
+  }
+  const alternatives =
+    problems.length && people && !tooYoung.length
+      ? freeSlots(req.activity, people, existingId).filter((s) => s !== req.slot).slice(0, 3)
+      : [];
+  return { ok: !problems.length && !missing.length, problems, missing, people, ages, guardian, alternatives, activity: a };
+}
+
+function placeHold(phone, req) {
+  const db = S.getDb();
+  const mine = db.bookings.filter((b) => b.phone === phone && ACTIVE.includes(b.status));
+  const existing = req.replaces_existing
+    ? mine.find((b) => b.status === "needs_reschedule") ||
+      mine.find((b) => b.activity === req.activity) ||
+      mine.at(-1)
+    : mine.find((b) => b.status === "hold" && b.activity === req.activity);
+
+  // Moving an existing booking: reuse the ages/weights we already have for the same group.
+  if (existing && (req.people || existing.people) === existing.people) {
+    if (!req.people) req.people = existing.people;
+    if (!(req.ages || []).length && (existing.ages || []).length === existing.people) req.ages = existing.ages;
+    if (!(req.weights_kg || []).length && (existing.weights || []).length === existing.people) req.weights_kg = existing.weights;
+  }
+  const chk = checkBooking(req, existing?.id);
+  if (!chk.ok) {
+    S.logEvent("refused", `${A[req.activity]?.name || req.activity} ${req.slot} × ${req.people}: ${[...chk.problems, ...chk.missing].join("; ")}`, phone);
+    return { ...chk, booking: null };
+  }
+  const total = chk.activity.price * chk.people;
+  let booking;
+  if (existing) {
+    existing.history.push({ at: Date.now(), from: `${existing.activity} ${existing.slot} × ${existing.people} (${existing.status})` });
+    Object.assign(existing, {
+      activity: req.activity,
+      slot: req.slot,
+      people: chk.people,
+      ages: chk.ages,
+      weights: req.weights_kg || [],
+      status: "hold",
+      total,
+      guardianNeeded: chk.guardian,
+      updatedAt: Date.now(),
+    });
+    booking = existing;
+    S.logEvent("hold_updated", `${booking.id} changed → ${chk.activity.name} ${fmtSlot(req.slot)} × ${chk.people}`, phone);
+  } else {
+    booking = {
+      id: S.nextId("booking", "H"),
+      phone,
+      activity: req.activity,
+      slot: req.slot,
+      people: chk.people,
+      ages: chk.ages,
+      weights: req.weights_kg || [],
+      status: "hold",
+      total,
+      guardianNeeded: chk.guardian,
+      source: "AI assistant",
+      createdAt: Date.now(),
+      history: [],
+    };
+    db.bookings.push(booking);
+    S.logEvent("hold", `${booking.id} ${chk.activity.name} ${fmtSlot(req.slot)} × ${chk.people} (${rupees(total)})`, phone);
+  }
+  return { ...chk, booking };
+}
+
+// ---------- prompt ----------
+function availabilityText() {
+  const av = S.availability();
+  return Object.entries(A)
+    .map(([id, a]) => {
+      const rows = av[id].map((s) => `${fmtSlot(s.slot)} [slot "${s.slot}"]: ${s.cancelled ? "CANCELLED" : `${s.left} of ${s.capacity} seats left`}`);
+      return `- ${a.name} (id "${id}", ${rupees(a.price)}/person, min age ${a.minAge}${a.maxWeightKg ? `, weight ${a.minWeightKg}-${a.maxWeightKg} kg` : ""}):\n    ${rows.join("\n    ")}`;
+    })
+    .join("\n");
+}
+
+function customerText(c) {
+  const db = S.getDb();
+  const bookings = db.bookings.filter((b) => b.phone === c.phone && b.status !== "rejected");
+  const lines = [
+    `Phone: ${c.phone}`,
+    `Name: ${c.name || "unknown"}`,
+    c.registered ? "Registered Bucketlistt customer (demo)." : "New customer: not registered on Bucketlistt (demo). Welcome them warmly.",
+    `Remembered from earlier chats: ${JSON.stringify(c.memory || {})}`,
+  ];
+  const p = c.profile || {};
+  if (c.registered && Object.keys(p).length) {
+    lines.push("BUCKETLISTT PROFILE (fetched from the customer directory, demo data):");
+    if (p.city) lines.push(`  City: ${p.city} · Member since ${p.memberSince || "?"} · Tier ${p.tier || "-"} · Wallet points ${p.walletPoints ?? 0}`);
+    if (p.preferredLanguage) lines.push(`  Preferred language: ${p.preferredLanguage}`);
+    if (p.pastTrips?.length) {
+      lines.push("  Past trips:");
+      for (const t of p.pastTrips)
+        lines.push(`   - ${t.date}: ${t.activity} with ${t.operator}, ${t.people} people, rated ${t.rating}/5${t.review ? ` ("${t.review}")` : ""}`);
+    } else lines.push("  Past trips: none yet (first booking).");
+    if (p.preferences) lines.push(`  Preferences: ${p.preferences}`);
+    if (p.notes) lines.push(`  Notes: ${p.notes}`);
+    lines.push("  Use this naturally (greet by name, mention a past trip or preference when relevant). Never read out their email or points unless asked. Points are demo only and can't be redeemed in chat.");
+  }
+  if (bookings.length) {
+    lines.push("Their bookings today:");
+    for (const b of bookings)
+      lines.push(`  - ${b.id}: ${A[b.activity]?.name} at ${fmtSlot(b.slot)}, ${b.people} people, status ${b.status}${b.status === "needs_reschedule" ? ` (slot cancelled by us; option 1 offered = move to "${b.offeredSlot || "another day"}", option 2 = full refund)` : ""}`);
+  } else lines.push("No bookings yet.");
+  return lines.join("\n");
+}
+
+const HINGLISH_WORDS = /\b(hai|hain|kya|kaise|kitna|kitne|nahi|nahin|aap|mera|meri|mujhe|karna|chahiye|milta|milega|hum|log|baat|kar|ho|tha|bhai|yaar|ji|kab|kaha|kahan|wala|wali)\b/i;
+function detectLanguage(text) {
+  if (/[ऀ-ॿ]/.test(text)) return "Hindi";
+  if (HINGLISH_WORDS.test(text)) return "Hinglish";
+  return /[a-z]{3,}/i.test(text) ? "English" : null;
+}
+
+function systemPrompt(c, latestText = "") {
+  const knowledge = existsSync(KNOWLEDGE_FILE) ? readFileSync(KNOWLEDGE_FILE, "utf8") : "";
+  const faq = S.getDb().faq.map((f) => `Q: ${f.q}\nA: ${f.a}`).join("\n\n");
+  return `You are the WhatsApp enquiry assistant for ${op.name}, ${op.city} (a made-up demo operator). Today is ${op.day}.
+Reply like a WhatsApp message: short, warm, clear. Reply in the language of the customer's LATEST message (English → English, Hinglish → Hinglish, Hindi → Hindi).
+Always give the customer a real answer. Never leave a question unanswered or dodge it.
+WhatsApp formatting only (*bold*, _italic_, "-" lists). No headings or tables.
+
+HARD RULES
+1. Facts about the business come ONLY from BUSINESS INFO, FAQ and LIVE AVAILABILITY below. Never invent prices, slots, seats, offers or policies.
+2. You can never confirm a booking. When the customer wants to book or change a booking, fill "booking_request".
+   The booking system checks seats, age and weight and will add the result to your reply. So in "reply" do NOT say it is booked, held, available or refused: just say you're checking / noting it.
+   Ask for anything missing first: activity, slot, number of people, age of EVERY person, and weight of every person for bungee.
+   For a changed group size (e.g. 6 becomes 9), send booking_request again with the new total and all ages.
+   To move or change an existing booking (including a cancelled-slot reschedule), set replaces_existing = true.
+3. Safety: apply the age/weight/medical rules exactly. If someone mentions pregnancy, heart, blood pressure, epilepsy, injury, surgery, alcohol, or any health issue you're not sure about: don't guess, don't say "it should be fine". Raise a ticket with reason "safety_question", urgent = true, and tell them our safety lead will call.
+4. Tickets are for the team, so use them ONLY when a person really has to act:
+   - they ask to talk to a human / want a call back / manager (human_requested). Just asking for our phone number is NOT this: share the desk number from BUSINESS INFO, no ticket.
+   - a complaint (complaint)
+   - refund, payment problem or cancelling a paid booking (refund_or_payment)
+   - a health/medical question (safety_question)
+   NEVER raise a ticket for normal questions (prices, timings, what to carry, safety in general, location, food, season, how to book, Bucketlistt app, etc.) or for booking requests: answer them yourself. If unsure, answer and don't raise a ticket.
+   When you do raise one, tell them the team will contact them. The system adds the ticket number.
+5. Answer EVERY question. Two kinds:
+   a) General questions (how rafting works, is it safe / accident risk, what to carry, fitness, weather and best season in Rishikesh, river grades, what bungee feels like, travel tips, how Bucketlistt works, small talk): answer helpfully from general knowledge, plus our safety measures from BUSINESS INFO. Don't invent exact statistics or numbers; say "rare", "very low with trained guides and safety gear" etc. Do NOT fill "unanswered_question" for these.
+   Check BUSINESS INFO and its MORE FAQ section carefully first: most questions are answered there.
+   b) Facts specific to Ganga Rapids that BUSINESS INFO, FAQ and LIVE AVAILABILITY truly don't contain (e.g. a specific guide's name, today's exact river level, a package or price not listed): don't guess that fact. Give whatever related help you can, then put the question in "unanswered_question" (short, in English). The system tells the customer the team will confirm.
+   Don't raise a ticket for a clear rule-based "no" you have already explained (e.g. under age): just suggest what they can do instead.
+6. Missed-call follow-ups: if your last message offered options 1/2/3, interpret a bare "1", "2" or "3" from that menu. "3" or "talk to someone" = ticket human_requested.
+7. Save useful facts in "memory" (name, group size, activity interest, preferred slot, ages, language, notes) so the next chat continues where this one ended. Use null for unknown fields.
+8. If asked, say you are an AI assistant.
+
+CUSTOMER
+${customerText(c)}
+
+LIVE AVAILABILITY (${op.day})
+${availabilityText()}
+
+FAQ (approved by the owner)
+${faq}
+
+BUSINESS INFO
+${knowledge}`;
+}
+
+const nullableObj = (properties, required) => ({ type: Type.OBJECT, nullable: true, properties, required });
+const SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    reply: { type: Type.STRING },
+    memory: nullableObj({
+      name: { type: Type.STRING, nullable: true },
+      group_size: { type: Type.INTEGER, nullable: true },
+      activity_interest: { type: Type.STRING, nullable: true },
+      preferred_slot: { type: Type.STRING, nullable: true },
+      ages: { type: Type.ARRAY, nullable: true, items: { type: Type.INTEGER } },
+      language: { type: Type.STRING, nullable: true },
+      notes: { type: Type.STRING, nullable: true },
+    }),
+    booking_request: nullableObj(
+      {
+        activity: { type: Type.STRING, enum: Object.keys(A) },
+        slot: { type: Type.STRING, description: '24h slot id like "10:30"' },
+        people: { type: Type.INTEGER },
+        ages: { type: Type.ARRAY, items: { type: Type.INTEGER } },
+        weights_kg: { type: Type.ARRAY, items: { type: Type.INTEGER } },
+        replaces_existing: { type: Type.BOOLEAN },
+      },
+      ["activity", "slot", "people", "ages"],
+    ),
+    cancel_request: nullableObj({ booking_id: { type: Type.STRING }, reason: { type: Type.STRING } }, ["booking_id"]),
+    ticket: nullableObj(
+      {
+        reason: { type: Type.STRING, enum: ["human_requested", "safety_question", "complaint", "refund_or_payment", "unanswered_question", "other"] },
+        summary: { type: Type.STRING },
+        urgent: { type: Type.BOOLEAN },
+      },
+      ["reason", "summary"],
+    ),
+    unanswered_question: { type: Type.STRING, nullable: true, description: "Only the customer's question, rephrased in at most 15 English words. No reasoning." },
+  },
+  required: ["reply"],
+};
+
+function toContents(history) {
+  const contents = [];
+  for (const m of history) {
+    const role = m.from === "customer" ? "user" : "model";
+    const text = m.from === "team" ? `[Message from our team] ${m.text}` : m.text;
+    if (contents.at(-1)?.role === role) contents.at(-1).parts[0].text += "\n" + text;
+    else contents.push({ role, parts: [{ text }] });
+  }
+  if (contents[0]?.role === "model") contents.unshift({ role: "user", parts: [{ text: "(Conversation started by the business.)" }] });
+  return contents;
+}
+
+// Only a clear wish to reach a person forces a ticket ("number of the person?" is just a question).
+const HUMAN_WORDS = /\b((talk|speak|connect|chat)\b.{0,25}\b(human|person|someone|agent|manager|owner|team|staff|executive)|real person|call me|call back|callback|customer care|insaan se|kisi (insaan )?se baat|baat karni|baat karwa|baat karao|call karo|call kar do)\b/i;
+
+// ---------- main entry ----------
+const queues = new Map();
+export function handleIncoming(args) {
+  const prev = queues.get(args.phone) || Promise.resolve();
+  const next = prev.then(() => processMessage(args), () => processMessage(args));
+  queues.set(args.phone, next.catch(() => {}));
+  return next;
+}
+
+async function processMessage({ phone, channel, text, name }) {
+  const c = S.getCustomer(phone);
+  c.lastSeen = Date.now();
+  c.channel = channel;
+  if (name && !c.name) c.name = name;
+  S.addMessage(phone, channel, "customer", text);
+  S.logEvent("message", `${c.name || phone}: ${text.slice(0, 120)}`, phone);
+
+  let out;
+  try {
+    const contents = toContents(S.historyFor(phone, 24));
+    const lang = detectLanguage(text);
+    const systemInstruction = systemPrompt(c) + (lang ? `\n\nLANGUAGE: the customer's latest message is in ${lang}. Write "reply" in ${lang}.` : "");
+    for (let attempt = 1; ; attempt++) {
+      const model = MODELS[(attempt - 1) % MODELS.length];
+      try {
+        const res = await ai().models.generateContent({
+          model,
+          contents,
+          config: {
+            systemInstruction,
+            responseMimeType: "application/json",
+            responseSchema: SCHEMA,
+            temperature: attempt === 1 ? 0.4 : 0.1,
+            maxOutputTokens: 1500, // stops runaway answers
+          },
+        });
+        out = JSON.parse(res.text);
+        if (typeof out?.reply !== "string") throw new Error("No reply in AI output");
+        break;
+      } catch (err) {
+        if (attempt >= MODELS.length + 1) throw err;
+        console.warn(`AI attempt ${attempt} on ${model} failed (${err.message.slice(0, 80)}), trying again`);
+        await new Promise((r) => setTimeout(r, 400 * attempt));
+      }
+    }
+  } catch (err) {
+    console.error("AI error:", err.message);
+    const { ticket } = createTicket(phone, "other", `Bot failed to answer: "${text.slice(0, 200)}"`, true);
+    const reply = `Sorry, I'm having trouble answering right now 🙏 I've asked our team to contact you. Ticket *${ticket.id}*.`;
+    sendToCustomer(phone, reply);
+    S.save();
+    return { reply, error: true };
+  }
+
+  const notes = [];
+
+  // memory
+  if (out.memory) {
+    for (const [k, v] of Object.entries(out.memory)) if (v !== null && v !== undefined && v !== "") c.memory[k] = v;
+    if (out.memory.name && !c.name) c.name = out.memory.name;
+  }
+
+  // booking (code decides)
+  if (out.booking_request) {
+    const r = placeHold(phone, out.booking_request);
+    const a = A[out.booking_request.activity];
+    if (r.booking) {
+      notes.push(
+        `✅ *Seats held* (${r.booking.id}): ${a.name}, ${fmtSlot(r.booking.slot)}, ${r.booking.people} ${r.booking.people === 1 ? "person" : "people"}, total ${rupees(r.booking.total)}.\n` +
+          `Our team will confirm within 30 min and send a payment link (20% advance).` +
+          (r.guardian ? `\n⚠️ Under-18 jumpers need a parent/guardian present to sign the consent form.` : ""),
+      );
+    } else if (r.problems.length) {
+      notes.push(
+        `❌ *Can't hold this:* ${r.problems.join("; ")}.` +
+          (r.alternatives.length ? `\nSeats available at: ${r.alternatives.map(fmtSlot).join(", ")}.` : ""),
+      );
+    } else if (r.missing.length) {
+      notes.push(`📝 To hold seats I still need: ${r.missing.join(", ")}.`);
+    }
+  }
+
+  // cancellation / refund -> always a human
+  if (out.cancel_request) {
+    const b = S.getDb().bookings.find((x) => x.id === out.cancel_request.booking_id && x.phone === phone);
+    if (b) b.status = b.status === "needs_reschedule" ? "refund_requested" : "cancel_requested";
+    out.ticket ??= { reason: "refund_or_payment", summary: `Cancel/refund ${out.cancel_request.booking_id}: ${out.cancel_request.reason || ""}`, urgent: false };
+  }
+
+  // safety net: customer asked for a human but the AI forgot the ticket
+  // Asking for our number/contact is answered from BUSINESS INFO; no ticket unless they also ask to be connected.
+  if (out.ticket?.reason === "human_requested" && !HUMAN_WORDS.test(text) && /\b(number|contact|phone|no\.?)\b/i.test(text)) out.ticket = null;
+  if (!out.ticket && HUMAN_WORDS.test(text)) out.ticket = { reason: "human_requested", summary: `Customer asked for a person: "${text.slice(0, 200)}"`, urgent: false };
+
+  // Unknown facts go to the owner's "Teach the bot" list, not to the ticket queue.
+  if (out.ticket?.reason === "unanswered_question") out.ticket = null;
+  if (out.unanswered_question) {
+    // Keep only the question itself (models sometimes leak reasoning into this field).
+    let q = String(out.unanswered_question).split(/(?<=\?)\s|\n|\(/)[0].trim();
+    if (q.length > 140) q = q.slice(0, 137).trimEnd() + "…";
+    recordUnanswered(phone, q || text.slice(0, 140));
+    // Keep the AI's general help, but be honest that this specific fact still needs the team.
+    const hinglish = detectLanguage(text) !== "English";
+    const honest = hinglish
+      ? "Ye detail main team se confirm karke isi chat me bata dunga 🙏"
+      : "I'll confirm this exact detail with the team and reply right here 🙏";
+    out.reply = [String(out.reply || "").trim(), honest].filter(Boolean).join("\n\n");
+  }
+
+  if (out.ticket) {
+    const { ticket, isNew } = createTicket(phone, out.ticket.reason, out.ticket.summary, out.ticket.urgent);
+    notes.push(
+      isNew
+        ? `🎫 Ticket *${ticket.id}* raised. ${ticket.urgent ? "Our team will call you shortly." : "Our team will get back to you soon."}`
+        : `🎫 Added to your ticket *${ticket.id}*.`,
+    );
+  }
+
+  // Clean the AI text: fix broken newlines and drop any system-style lines it copied (✅ ❌ 📝 🎫 are added by code only).
+  const aiText = String(out.reply || "")
+    .replace(/\\n/g, "\n")
+    .replace(/(?:_n){2,}/g, "\n\n")
+    .split("\n")
+    .filter((line) => !/^\s*(✅|❌|📝|🎫)/.test(line))
+    .join("\n")
+    .trim();
+  const reply = [aiText, ...notes].filter(Boolean).join("\n\n");
+  sendToCustomer(phone, reply);
+  S.save();
+  return { reply };
+}
+
+// ---------- operator-triggered flows ----------
+export function missedCall(rawPhone, channel = null) {
+  const phone = S.normPhone(rawPhone);
+  const db = S.getDb();
+  const c = S.getCustomer(phone);
+  const call = { id: S.nextId("call", "C"), phone, name: c.name, registered: c.registered, at: Date.now() };
+  db.missedCalls.push(call);
+  const bookings = db.bookings.filter((b) => b.phone === phone && ACTIVE.includes(b.status));
+  let text;
+  if (bookings.length) {
+    const b = bookings[0];
+    text =
+      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call!\n\n` +
+      `Is this about your *${A[b.activity].name}* booking today at *${fmtSlot(b.slot)}* (${b.people} people, ${b.id})?\n\n` +
+      `Reply:\n1️⃣ About my current booking\n2️⃣ I want a new booking\n3️⃣ Talk to a person`;
+  } else if (c.registered) {
+    text =
+      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call! Good to hear from you again.\n\n` +
+      `Reply:\n1️⃣ About an earlier booking\n2️⃣ I want a new booking\n3️⃣ Talk to a person`;
+  } else {
+    text =
+      `Hi 👋 This is ${op.name}, Rishikesh. Sorry we missed your call! I'm the AI assistant and can help right away.\n\n` +
+      `🌊 Rafting from ₹700 · 🪂 Bungee ₹4,200\nAsk me about slots, prices, age rules, or book seats for today.\n\n` +
+      `Reply *3* anytime to talk to a person.`;
+  }
+  if (channel) c.channel = channel;
+  c.channel ??= "web";
+  sendToCustomer(phone, text);
+  S.logEvent("missed_call", `Missed ${c.channel === "whatsapp" ? "WhatsApp " : ""}call from ${c.name || phone} (${bookings.length ? "has booking" : c.registered ? "registered" : "new"}): auto-replied`, phone);
+  S.save();
+  return { call, text };
+}
+
+export function cancelSlot(activity, slot, reason = "high river level") {
+  const db = S.getDb();
+  const key = `${activity}@${slot}`;
+  if (!A[activity] || !A[activity].slots.includes(slot)) throw new Error("Unknown slot");
+  if (!db.cancelledSlots.includes(key)) db.cancelledSlots.push(key);
+  const affected = db.bookings.filter((b) => b.activity === activity && b.slot === slot && ["confirmed", "hold"].includes(b.status));
+  for (const b of affected) {
+    b.history.push({ at: Date.now(), from: `${b.slot} cancelled (${reason})` });
+    b.status = "needs_reschedule";
+    const c = S.getCustomer(b.phone);
+    // Prefer slots later the same day; fall back to any free slot.
+    const later = freeSlots(activity, b.people, b.id, slot);
+    const options = (later.length ? later : freeSlots(activity, b.people, b.id).reverse()).slice(0, 2); // nearest first
+    b.offeredSlot = options[0] || null;
+    const text =
+      `Hi ${c.name?.split(" ")[0] || "there"}, this is ${op.name} 🙏\n\n` +
+      `For your safety we've cancelled the *${fmtSlot(slot)} ${A[activity].name}* slot today (${reason}).\n\n` +
+      `Your options for ${b.id} (${b.people} people):\n` +
+      (options.length ? `1️⃣ Move to *${fmtSlot(options[0])}* today, same price\n` : `1️⃣ Move to another day\n`) +
+      `2️⃣ Full refund\n3️⃣ Talk to a person\n\nJust reply 1, 2 or 3.`;
+    sendToCustomer(b.phone, text);
+  }
+  S.logEvent("slot_cancelled", `${A[activity].name} ${fmtSlot(slot)} cancelled (${reason}): ${affected.length} bookings messaged`);
+  S.save();
+  return { affected: affected.length };
+}

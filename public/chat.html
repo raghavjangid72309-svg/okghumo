@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ganga Rapids Adventures · AI enquiry desk (concept)</title>
+<meta name="description" content="Concept demo: an AI enquiry desk for adventure operators that never promises what isn't available.">
+<style>
+  :root {
+    --ink: #13231b; --ink-soft: #4a5a51; --paper: #f6f1e7; --paper-deep: #ece4d3;
+    --green: #0f5c3c; --green-bright: #1fa463; --bubble-in: #fff; --bubble-out: #d9f7c9;
+    --bubble-team: #fff4d6; --chat-bg: #efe7da; --line: #d8cdb8; --warn: #a5541b;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .serif { font-family: ui-serif, Georgia, "Iowan Old Style", serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .concept { background: var(--ink); color: var(--paper); font-size: 13px; text-align: center; padding: 8px 16px; }
+  .concept b { color: #b8e6c9; }
+  header { padding: 20px 0; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--green); display: grid; place-items: center; color: var(--paper); font-weight: 700; }
+  .op-link { font-size: 14px; color: var(--ink-soft); text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; }
+  .op-link:hover { background: var(--paper-deep); color: var(--ink); }
+
+  .hero { padding: 28px 0 64px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: start; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--green); background: #e1eedf; border-radius: 999px; padding: 6px 12px; }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-bright); }
+  h1 { font-size: clamp(38px, 5vw, 58px); line-height: 1.05; letter-spacing: -.02em; font-weight: 500; margin: 18px 0; }
+  h1 em { font-style: italic; color: var(--green); }
+  .lede { font-size: 18px; color: var(--ink-soft); max-width: 31em; }
+  .try { margin-top: 30px; }
+  .try h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; margin-bottom: 10px; }
+  .personas { display: grid; gap: 10px; }
+  .persona { text-align: left; border: 1px solid var(--line); background: #fbf8f1; border-radius: 14px; padding: 14px 16px; cursor: pointer; font: inherit; color: inherit; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; transition: border-color .12s, background .12s; }
+  .persona:hover { border-color: var(--green); background: #fff; }
+  .persona.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; background: #fff; }
+  .persona b { font-weight: 620; }
+  .persona span { color: var(--ink-soft); font-size: 14px; grid-column: 1; }
+  .persona i { font-style: normal; font-size: 12px; color: var(--green); font-weight: 650; grid-row: 1 / 3; grid-column: 2; }
+  .ideas { margin-top: 22px; font-size: 14.5px; color: var(--ink-soft); }
+  .ideas li { margin: 4px 0 0 18px; }
+
+  .phone { background: #1a1a1a; border-radius: 38px; padding: 10px; box-shadow: 0 30px 60px -20px rgba(19,35,27,.35); max-width: 390px; width: 100%; justify-self: center; position: sticky; top: 20px; }
+  .screen { background: var(--chat-bg); border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; height: 640px; }
+  .chat-head { background: var(--green); color: #fff; padding: 16px 16px 12px; display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: #e1eedf; color: var(--green); display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+  .chat-head .name { font-weight: 600; font-size: 15px; }
+  .chat-head .status { font-size: 12px; opacity: .8; }
+  .numbar { display: flex; gap: 6px; align-items: center; padding: 8px 10px; background: #f8f4ec; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink-soft); }
+  .numbar input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px; background: #fff; }
+  .numbar input:focus-visible { outline: 2px solid var(--green-bright); }
+  .numbar button { border: 0; background: var(--ink); color: #fff; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; cursor: pointer; }
+  .messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .empty { margin: auto; text-align: center; color: var(--ink-soft); font-size: 14px; padding: 20px; }
+  .msg { max-width: 84%; padding: 8px 11px 6px; border-radius: 10px; font-size: 14.5px; line-height: 1.42; box-shadow: 0 1px 0 rgba(0,0,0,.08); white-space: pre-wrap; word-wrap: break-word; animation: pop .16s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
+  .msg.bot, .msg.team { align-self: flex-start; border-top-left-radius: 3px; background: var(--bubble-in); }
+  .msg.team { background: var(--bubble-team); }
+  .msg.customer { align-self: flex-end; border-top-right-radius: 3px; background: var(--bubble-out); }
+  .msg .who { display: block; font-size: 11px; font-weight: 700; color: var(--warn); margin-bottom: 2px; }
+  .msg .time { display: block; text-align: right; font-size: 10.5px; color: #7a8a80; margin-top: 2px; }
+  .typing { align-self: flex-start; background: var(--bubble-in); border-radius: 10px; padding: 11px 14px; display: none; gap: 4px; }
+  .typing.on { display: inline-flex; }
+  .typing span { width: 6px; height: 6px; border-radius: 50%; background: #9aa79f; animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,60%,100% { opacity: .3; } 30% { opacity: 1; } }
+  form.composer { display: flex; gap: 8px; padding: 8px 10px 14px; }
+  form.composer input { flex: 1; border: 0; border-radius: 22px; padding: 12px 16px; font-size: 15px; background: #fff; outline: none; }
+  form.composer input:focus-visible { box-shadow: 0 0 0 2px var(--green-bright); }
+  form.composer button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--green); color: #fff; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+  form.composer button:disabled { opacity: .5; cursor: default; }
+  form.composer button svg { width: 18px; height: 18px; }
+  .err { color: #b3261e; font-size: 12.5px; padding: 0 14px 6px; min-height: 18px; }
+
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2.big { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; letter-spacing: -.015em; font-weight: 500; max-width: 20em; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 36px; }
+  .grid3 .num { font-size: 13px; font-weight: 700; color: var(--green); letter-spacing: .04em; }
+  .grid3 h3 { font-size: 18px; margin: 8px 0; font-weight: 620; }
+  .grid3 p { color: var(--ink-soft); font-size: 15px; }
+  footer { padding: 32px 0 44px; color: var(--ink-soft); font-size: 14px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .phone { position: static; }
+    .grid3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="concept"><b>Concept demo</b> · Ganga Rapids Adventures is a made-up operator. All slots, prices, customers and numbers are invented. Use made-up phone numbers only.</div>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-mark">G</span>Ganga Rapids Adventures</a>
+    <a class="op-link" href="/operator.html">Operator screen →</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>AI desk · answers in seconds</span>
+        <h1 class="serif">The desk that answers <em>while you're at the river.</em></h1>
+        <p class="lede">An AI enquiry desk for adventure operators. It answers from your own slots and rules, never promises a seat that isn't there, says no when safety says no, and hands anything tricky to a person.</p>
+
+        <div class="try">
+          <h2>Try it as a customer</h2>
+          <div class="personas" id="personas">
+            <button class="persona" data-phone="9000000001"><b>Ananya Sharma</b><span>Registered on Bucketlistt · 16 km rafting at 3:30 PM, 4 people</span><i>9000000001</i></button>
+            <button class="persona" data-phone="9000000002"><b>Rohit Mehta</b><span>Registered · corporate group, 12 km rafting at 10:30 AM</span><i>9000000002</i></button>
+            <button class="persona" data-phone="new"><b>A new customer</b><span>Never booked before: ask anything</span><i>random</i></button>
+          </div>
+        </div>
+        <div class="ideas">
+          Things to try:
+          <ul>
+            <li>"6 log hai, 10:30 ka 12 km rafting, ages 22 23 24 25 26 27", then "3 aur aa rahe hain"</li>
+            <li>"Mera beta 11 saal ka hai, bungee kar sakta hai?"</li>
+            <li>"Meri wife pregnant hai, rafting safe hai?"</li>
+            <li>"Kya rafting point pe food milta hai?" (not in the FAQ)</li>
+            <li>"Mujhe kisi insaan se baat karni hai"</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phone" aria-label="Customer chat">
+        <div class="screen">
+          <div class="chat-head">
+            <div class="avatar">G</div>
+            <div>
+              <div class="name">Ganga Rapids Adventures</div>
+              <div class="status" id="status">AI assistant · online</div>
+            </div>
+          </div>
+          <form class="numbar" id="numbar">
+            <label for="phone">Your no.</label>
+            <input id="phone" inputmode="numeric" placeholder="10-digit made-up number" maxlength="14" autocomplete="off">
+            <button type="submit">Use</button>
+          </form>
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="empty" id="empty">Pick a customer on the left, or type a made-up number above to start.</div>
+            <div class="typing" id="typing" aria-label="Typing"><span></span><span></span><span></span></div>
+          </div>
+          <div class="err" id="err"></div>
+          <form class="composer" id="composer">
+            <input id="input" autocomplete="off" placeholder="Type a message" maxlength="2000" aria-label="Message" disabled>
+            <button type="submit" id="send" aria-label="Send" disabled>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2 class="big serif">Built for the Saturday rush, not for a demo.</h2>
+      <div class="grid3">
+        <div><div class="num">01 · NEVER OVER-PROMISES</div><h3>Code checks every seat</h3><p>The AI talks, but seats, age and weight rules are checked by the booking system before anything is held. A group of 6 that becomes 9 gets real options, not a guess.</p></div>
+        <div><div class="num">02 · REMEMBERS</div><h3>The second chat isn't from zero</h3><p>Every customer's group size, ages, slot and bookings are saved. A missed call gets an instant reply that knows whether they already have a booking.</p></div>
+        <div><div class="num">03 · KNOWS ITS LIMITS</div><h3>Humans stay in charge</h3><p>Safety doubts, refunds and anything unknown become tickets for the team. Questions the FAQ can't answer go to the owner, who approves new answers.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Concept for The Next Bet × Bucketlistt · not a real operator</span>
+    <a href="/privacy">Privacy</a>
+  </div>
+</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const messages = $("messages"), typing = $("typing"), input = $("input"), send = $("send"), phoneEl = $("phone"), err = $("err");
+  let phone = null, lastCount = -1, busy = false;
+
+  const time = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  function format(text) {
+    const esc = text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+    return esc.replace(/\*([^*\n]+)\*/g, "<b>$1</b>").replace(/(^|\s)_([^_\n]+)_/g, "$1<i>$2</i>");
+  }
+  function render(list) {
+    messages.querySelectorAll(".msg").forEach((m) => m.remove());
+    $("empty").style.display = list.length ? "none" : "";
+    if (!list.length) $("empty").textContent = "No messages yet. Say hi 👋";
+    for (const m of list) {
+      const el = document.createElement("div");
+      el.className = "msg " + m.from;
+      el.innerHTML = (m.from === "team" ? '<span class="who">Team (human)</span>' : "") + format(m.text) + `<span class="time">${time(m.at)}</span>`;
+      messages.insertBefore(el, typing);
+    }
+    messages.scrollTop = messages.scrollHeight;
+  }
+  async function refresh() {
+    if (!phone || busy) return;
+    try {
+      const r = await fetch(`/api/chat/history?phone=${encodeURIComponent(phone)}`);
+      const d = await r.json();
+      if (d.messages.length !== lastCount) { lastCount = d.messages.length; render(d.messages); }
+    } catch {}
+  }
+  function usePhone(p) {
+    const digits = String(p).replace(/\D/g, "");
+    if (digits.length < 10) { err.textContent = "Enter a 10-digit number."; return; }
+    err.textContent = "";
+    phone = digits; phoneEl.value = digits; lastCount = -1;
+    localStorage.setItem("gr-phone", digits);
+    input.disabled = send.disabled = false;
+    document.querySelectorAll(".persona").forEach((b) => b.classList.toggle("on", b.dataset.phone === digits));
+    refresh();
+    input.focus();
+  }
+  async function ask(text) {
+    text = text.trim();
+    if (!text || !phone) return;
+    busy = true; err.textContent = "";
+    const el = document.createElement("div");
+    el.className = "msg customer"; el.innerHTML = format(text) + `<span class="time">${time(Date.now())}</span>`;
+    $("empty").style.display = "none";
+    messages.insertBefore(el, typing);
+    input.value = ""; send.disabled = true;
+    typing.classList.add("on"); $("status").textContent = "typing…";
+    messages.scrollTop = messages.scrollHeight;
+    try {
+      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, message: text }) });
+      const d = await r.json();
+      if (!r.ok) err.textContent = d.error || "Something went wrong.";
+    } catch { err.textContent = "Can't reach the assistant. Try again."; }
+    finally {
+      typing.classList.remove("on"); $("status").textContent = "AI assistant · online";
+      busy = false; send.disabled = false; lastCount = -1; await refresh(); input.focus();
+    }
+  }
+  $("numbar").addEventListener("submit", (e) => { e.preventDefault(); usePhone(phoneEl.value); });
+  $("composer").addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
+  $("personas").addEventListener("click", (e) => {
+    const b = e.target.closest(".persona"); if (!b) return;
+    usePhone(b.dataset.phone === "new" ? "98" + String(Math.floor(Math.random() * 1e8)).padStart(8, "0") : b.dataset.phone);
+  });
+  const saved = new URLSearchParams(location.search).get("phone") || localStorage.getItem("gr-phone");
+  if (saved) usePhone(saved);
+  setInterval(refresh, 3000); // picks up missed-call follow-ups and team replies
+</script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator screen · Ganga Rapids (concept)</title>
+<style>
+  :root {
+    --ink: #13231b; --ink-soft: #55645b; --paper: #f6f1e7; --card: #fffdf8; --line: #e1d7c4;
+    --green: #0f5c3c; --green-soft: #e1eedf; --red: #b3261e; --red-soft: #fbe3e0; --amber: #8a5a00; --amber-soft: #fdf0cf;
+    --blue: #1d4f91; --blue-soft: #e3ecf8;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  .serif { font-family: ui-serif, Georgia, serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 11px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .btn:hover { background: var(--paper); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.primary:hover { background: #0b4a30; }
+  .btn.danger { color: var(--red); border-color: #e9c3bf; }
+  .btn.danger:hover { background: var(--red-soft); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  input[type=text], input[type=password], textarea, select { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: #fff; width: 100%; }
+  textarea { resize: vertical; min-height: 54px; }
+  :focus-visible { outline: 2px solid #1fa463; outline-offset: 1px; }
+
+  .concept { background: var(--ink); color: var(--paper); font-size: 12.5px; text-align: center; padding: 6px 12px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 22px; font-weight: 500; }
+  header .sub { color: var(--ink-soft); font-size: 13px; }
+  header .right { display: flex; gap: 8px; align-items: center; }
+  .live { font-size: 12px; color: var(--green); font-weight: 650; display: inline-flex; gap: 6px; align-items: center; }
+  .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1fa463; }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+  .kpi { background: var(--card); padding: 14px 20px; }
+  .kpi .n { font-size: 28px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--ink-soft); font-size: 12.5px; }
+  .kpi.alert .n { color: var(--red); }
+
+  main { display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; gap: 18px; padding: 18px 24px 40px; align-items: start; }
+  .col { display: grid; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .card > h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card > h2 .count { background: var(--paper); border-radius: 999px; padding: 1px 8px; font-size: 12px; color: var(--ink); }
+  .card .body { padding: 6px 16px 14px; }
+  .empty { color: var(--ink-soft); padding: 14px 0 4px; font-size: 13.5px; }
+  .item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .who { font-weight: 650; }
+  .muted { color: var(--ink-soft); font-size: 12.5px; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--paper); white-space: nowrap; }
+  .pill.red { background: var(--red-soft); color: var(--red); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.blue { background: var(--blue-soft); color: var(--blue); }
+  .summary { margin: 6px 0 8px; white-space: pre-wrap; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .actions select { width: auto; }
+  .reply { display: flex; gap: 6px; margin-top: 8px; }
+  .reply input { flex: 1; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--green); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-size: 12.5px; }
+
+  .slots { display: grid; gap: 12px; }
+  .act-name { font-weight: 650; font-size: 13px; margin-bottom: 6px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; min-width: 76px; background: #fff; text-align: left; cursor: pointer; }
+  .chip:hover { border-color: var(--ink-soft); }
+  .chip .t { font-weight: 650; font-size: 12.5px; }
+  .chip .s { font-size: 11.5px; color: var(--ink-soft); }
+  .chip .bar { height: 4px; border-radius: 2px; background: var(--paper); margin-top: 4px; overflow: hidden; }
+  .chip .bar i { display: block; height: 100%; background: var(--green); }
+  .chip.full .bar i { background: var(--amber); }
+  .chip.cancelled { background: var(--red-soft); border-color: #e9c3bf; }
+  .chip.cancelled .s { color: var(--red); font-weight: 650; }
+
+  .events li { list-style: none; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; display: grid; grid-template-columns: 48px 1fr; gap: 8px; }
+  .events li:last-child { border-bottom: 0; }
+  .events time { color: var(--ink-soft); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .events ul { padding: 0; max-height: 420px; overflow: auto; }
+
+  form.inline { display: flex; gap: 6px; margin: 10px 0 4px; }
+
+  /* login */
+  .login { max-width: 360px; margin: 12vh auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: grid; gap: 12px; }
+  .login h1 { font-size: 24px; font-weight: 500; }
+  .login .err { color: var(--red); font-size: 13px; min-height: 18px; }
+
+  /* drawer */
+  dialog { border: 0; border-radius: 16px; padding: 0; width: min(520px, 94vw); max-height: 86vh; box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(19,35,27,.35); }
+  .dlg-head { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dlg-body { padding: 12px 18px 18px; overflow: auto; max-height: calc(86vh - 60px); background: #efe7da; display: flex; flex-direction: column; gap: 6px; }
+  .mem { background: #fff; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 6px; }
+  .bub { max-width: 86%; padding: 7px 10px; border-radius: 10px; white-space: pre-wrap; font-size: 13.5px; background: #fff; align-self: flex-start; }
+  .bub.customer { align-self: flex-end; background: #d9f7c9; }
+  .bub.team { background: #fff4d6; }
+  .bub small { display: block; font-size: 10.5px; color: #7a8a80; text-align: right; }
+
+  @media (max-width: 1180px) { main { grid-template-columns: 1fr 1fr; } .col.c3 { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; padding: 14px; } .col.c3 { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(3, 1fr); } header { padding: 12px 14px; } }
+</style>
+</head>
+<body>
+<div class="concept">Concept demo · made-up operator, customers and numbers. No real payments.</div>
+
+<div id="loginView" hidden>
+  <form class="login" id="loginForm">
+    <h1 class="serif">Operator screen</h1>
+    <p class="muted">Ganga Rapids Adventures (concept). Enter the operator passcode.</p>
+    <input type="password" id="key" placeholder="Passcode" autocomplete="current-password">
+    <button class="btn primary" type="submit">Open</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <header>
+    <div>
+      <h1 class="serif" id="opName">Ganga Rapids Adventures</h1>
+      <div class="sub"><span class="live">Live</span> · <span id="opDay">Saturday</span> · updated <span id="updated">now</span></div>
+    </div>
+    <div class="right">
+      <a class="btn" href="/" target="_blank" rel="noopener">Customer chat ↗</a>
+      <button class="btn danger" id="resetBtn" title="Restore the demo data">Reset demo</button>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <main>
+    <div class="col">
+      <section class="card"><h2>Tickets · needs a human <span class="count" id="tCount">0</span></h2><div class="body" id="tickets"></div></section>
+      <section class="card"><h2>Bookings & promises <span class="count" id="bCount">0</span></h2><div class="body" id="bookings"></div></section>
+    </div>
+    <div class="col">
+      <section class="card"><h2>Missed calls → instant WhatsApp <span class="count" id="mCount">0</span></h2>
+        <div class="body">
+          <form class="inline" id="callForm">
+            <input type="text" id="callPhone" placeholder="Caller number, e.g. 9000000002" inputmode="numeric" maxlength="14">
+            <select id="callChannel" title="Where the follow-up goes"><option value="whatsapp">Reply on WhatsApp</option><option value="web">Reply in website chat</option></select>
+            <button class="btn primary" type="submit">Simulate missed call</button>
+          </form>
+          <p class="muted">Live: a missed WhatsApp call to the bot number triggers this on its own. Normal phone calls: concept (would come from the IVR / call log). "Reply on WhatsApp" sends a real message, so use your own test number.</p>
+          <div id="calls"></div>
+        </div>
+      </section>
+      <section class="card"><h2>Today's slots · tap to cancel or reopen</h2><div class="body slots" id="slots"></div></section>
+      <section class="card"><h2>Teach the bot · questions it couldn't answer <span class="count" id="fCount">0</span></h2><div class="body" id="faqs"></div></section>
+    </div>
+    <div class="col c3">
+      <section class="card"><h2>Conversations <span class="count" id="cCount">0</span></h2><div class="body" id="convos"></div></section>
+      <section class="card"><h2>Saturday timeline</h2><div class="body events"><ul id="events"></ul></div></section>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-head"><div><b id="dlgTitle">Conversation</b><div class="muted" id="dlgSub"></div></div><button class="btn" id="dlgClose">Close</button></div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.round(s / 3600)}h ago`; };
+  const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const fmtSlot = (s) => { const [h, m] = s.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  const showPhone = (p) => String(p).replace(/^91(\d{10})$/, "+91 $1");
+  const reasonLabel = { human_requested: "Wants a person", safety_question: "Safety", complaint: "Complaint", refund_or_payment: "Refund / payment", unanswered_question: "Unanswered question", other: "Other" };
+  const statusPill = { hold: ["Held · confirm", "amber"], confirmed: ["Confirmed", "green"], needs_reschedule: ["Slot cancelled · waiting", "red"], refund_requested: ["Refund requested", "red"], cancel_requested: ["Cancel requested", "red"], rejected: ["Rejected", ""], refunded: ["Refunded", "blue"] };
+
+  let key = sessionStorage.getItem("op-key") || "";
+  let state = null;
+  const drafts = {}; // keeps half-typed replies/answers across refreshes
+
+  async function api(path, opts = {}) {
+    const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "x-operator-key": key, ...(opts.headers || {}) } });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { sessionStorage.removeItem("op-key"); showLogin("Wrong passcode."); throw new Error("unauthorised"); }
+    if (!r.ok) { alert(d.error || "Something went wrong"); throw new Error(d.error); }
+    return d;
+  }
+  const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body || {}) });
+
+  function showLogin(msg = "") { $("loginView").hidden = false; $("appView").hidden = true; $("loginErr").textContent = msg; $("key").focus(); }
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); key = $("key").value.trim();
+    try { await load(true); sessionStorage.setItem("op-key", key); } catch {}
+  });
+
+  function userIsTyping() {
+    const a = document.activeElement;
+    return a && ["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName) && a.closest("main");
+  }
+
+  async function load(force = false) {
+    if (!force && (userIsTyping() || $("dlg").open)) return;
+    state = await api("/api/operator/state");
+    $("loginView").hidden = true; $("appView").hidden = false;
+    render();
+  }
+
+  function render() {
+    const s = state, st = s.stats;
+    $("opName").textContent = s.operator.name;
+    $("opDay").textContent = s.operator.day;
+    $("updated").textContent = clock(Date.now());
+    $("kpis").innerHTML = [
+      [st.enquiries, "Customers who messaged today"],
+      [st.missedCalls, "Missed calls auto-replied"],
+      [st.openTickets, `Open tickets${st.urgentTickets ? ` · ${st.urgentTickets} urgent` : ""}`, st.urgentTickets > 0],
+      [st.holds, "Held seats to confirm", st.holds > 0],
+      [st.needsReschedule, "Cancelled-slot customers to sort", st.needsReschedule > 0],
+      [st.faqPending, "New questions to teach"],
+    ].map(([n, l, alert]) => `<div class="kpi ${alert ? "alert" : ""}"><div class="n">${n}</div><div class="l">${esc(l)}</div></div>`).join("");
+
+    // tickets: open first, urgent first
+    const tickets = [...s.tickets].sort((a, b) => (a.status === "resolved") - (b.status === "resolved") || b.urgent - a.urgent || b.createdAt - a.createdAt);
+    $("tCount").textContent = tickets.filter((t) => t.status !== "resolved").length;
+    $("tickets").innerHTML = tickets.length ? tickets.map((t) => `
+      <div class="item">
+        <div class="row"><span class="who">${esc(t.name || showPhone(t.phone))} <span class="muted">· ${esc(t.id)}</span></span>
+          <span>${t.urgent && t.status !== "resolved" ? '<span class="pill red">Urgent</span> ' : ""}<span class="pill ${t.status === "resolved" ? "green" : t.status === "in_progress" ? "blue" : "amber"}">${esc(t.status.replace("_", " "))}</span></span></div>
+        <div class="muted">${esc(reasonLabel[t.reason] || t.reason)} · ${ago(t.createdAt)}${t.assignee ? ` · owner: <b>${esc(t.assignee)}</b>` : " · <b>nobody assigned</b>"}</div>
+        <div class="summary">${esc(t.summary)}</div>
+        ${t.notes.map((n) => `<div class="muted">↳ ${esc(n.by)}: ${esc(n.text)}</div>`).join("")}
+        ${t.status !== "resolved" ? `
+        <div class="actions">
+          <select data-assign="${esc(t.id)}" aria-label="Assign ticket"><option value="">Assign to…</option>${s.operator.staff.map((p) => `<option ${t.assignee === p ? "selected" : ""}>${esc(p)}</option>`).join("")}</select>
+          <button class="btn" data-resolve="${esc(t.id)}">Mark resolved</button>
+          <button class="linkish" data-convo="${esc(t.phone)}">Open chat</button>
+        </div>
+        <form class="reply" data-reply="${esc(t.id)}"><input type="text" placeholder="Reply to customer as the team…" value="${esc(drafts["r" + t.id] || "")}" data-draft="r${esc(t.id)}"><button class="btn primary">Send</button></form>` : ""}
+      </div>`).join("") : '<div class="empty">No tickets. Every customer has been answered.</div>';
+
+    // bookings: holds and problems first
+    const order = { needs_reschedule: 0, refund_requested: 0, cancel_requested: 0, hold: 1, confirmed: 2, refunded: 3, rejected: 4 };
+    const bookings = [...s.bookings].sort((a, b) => order[a.status] - order[b.status]);
+    $("bCount").textContent = bookings.filter((b) => ["hold", "needs_reschedule", "refund_requested", "cancel_requested"].includes(b.status)).length;
+    $("bookings").innerHTML = bookings.length ? bookings.map((b) => {
+      const [label, color] = statusPill[b.status] || [b.status, ""];
+      return `<div class="item">
+        <div class="row"><span class="who">${esc(b.name || showPhone(b.phone))} <span class="muted">· ${esc(b.id)}</span></span><span class="pill ${color}">${esc(label)}</span></div>
+        <div>${esc(b.activityName)} · <b>${esc(b.slotLabel)}</b> · ${b.people} ${b.people === 1 ? "person" : "people"}${b.total ? ` · ₹${b.total.toLocaleString("en-IN")}` : ""}</div>
+        <div class="muted">${esc(b.source || "")}${b.ages?.length ? ` · ages ${b.ages.join(", ")}` : ""}${b.guardianNeeded ? " · <b>guardian needed</b>" : ""}${b.history?.length ? ` · was: ${esc(b.history.at(-1).from)}` : ""}</div>
+        <div class="actions">
+          ${b.status === "hold" ? `<button class="btn primary" data-book="${esc(b.id)}:confirm">Confirm & send payment link</button><button class="btn danger" data-book="${esc(b.id)}:reject">Reject</button>` : ""}
+          ${["refund_requested", "cancel_requested"].includes(b.status) ? `<button class="btn" data-book="${esc(b.id)}:refunded">Mark refunded</button>` : ""}
+          <button class="linkish" data-convo="${esc(b.phone)}">Open chat</button>
+        </div></div>`;
+    }).join("") : '<div class="empty">No bookings yet.</div>';
+
+    // missed calls
+    $("mCount").textContent = s.missedCalls.length;
+    $("calls").innerHTML = s.missedCalls.length ? s.missedCalls.map((c) => `
+      <div class="item"><div class="row"><span class="who">${esc(c.name || showPhone(c.phone))}</span><span class="pill ${c.registered ? "green" : "blue"}">${c.registered ? "Bucketlistt customer" : "New"}</span></div>
+      <div class="muted">${clock(c.at)} · auto-replied on WhatsApp · <button class="linkish" data-convo="${esc(c.phone)}">See chat</button></div></div>`).join("") : '<div class="empty">No missed calls yet.</div>';
+
+    // slots
+    $("slots").innerHTML = Object.entries(s.availability).map(([id, slots]) => `
+      <div><div class="act-name">${esc(s.activities[id].name)} · ₹${s.activities[id].price.toLocaleString("en-IN")}</div><div class="chips">
+      ${slots.map((x) => `<button class="chip ${x.cancelled ? "cancelled" : x.left === 0 ? "full" : ""}" data-slot="${esc(id)}|${esc(x.slot)}|${x.cancelled ? 1 : 0}" title="${x.cancelled ? "Reopen this slot" : "Cancel this slot and message everyone booked"}">
+        <div class="t">${fmtSlot(x.slot)}</div><div class="s">${x.cancelled ? "Cancelled" : `${x.left} of ${x.capacity} left`}</div>
+        <div class="bar"><i style="width:${x.cancelled ? 0 : Math.round((x.taken / x.capacity) * 100)}%"></i></div></button>`).join("")}
+      </div></div>`).join("");
+
+    // FAQ learning
+    const pending = s.faqSuggestions.filter((f) => f.status === "pending");
+    $("fCount").textContent = pending.length;
+    $("faqs").innerHTML = (pending.length ? pending.map((f) => `
+      <div class="item">
+        <div class="row"><span class="who">"${esc(f.question)}"</span><span class="pill amber">asked ${f.count}×</span></div>
+        ${f.examples.length > 1 ? `<div class="muted">Also asked as: ${f.examples.slice(1).map((e) => `"${esc(e)}"`).join(", ")}</div>` : ""}
+        <form data-faq="${esc(f.id)}">
+          <textarea placeholder="Write the answer customers should get. The bot uses it only after you approve." data-draft="f${esc(f.id)}">${esc(drafts["f" + f.id] || "")}</textarea>
+          <div class="actions"><button class="btn primary" type="submit">Approve & teach the bot</button><button class="btn" type="button" data-faqreject="${esc(f.id)}">Ignore</button></div>
+        </form>
+      </div>`).join("") : '<div class="empty">Nothing new. The bot could answer every question from the FAQ.</div>')
+      + `<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Approved answers the bot uses (${s.faq.length})</summary>${s.faq.map((f) => `<div class="item"><b>${esc(f.q)}</b><div class="muted">${esc(f.a)}</div><div class="muted">${esc(f.source || "")}</div></div>`).join("")}</details>`;
+
+    // conversations
+    $("cCount").textContent = s.conversations.length;
+    $("convos").innerHTML = s.conversations.length ? s.conversations.map((c) => `
+      <div class="item"><div class="row"><button class="linkish who" data-convo="${esc(c.phone)}" style="font-size:14px">${esc(c.name || showPhone(c.phone))}</button><span class="muted">${ago(c.last.at)}</span></div>
+      <div class="muted">${c.registered ? "Bucketlistt customer · " : ""}${esc(c.channel || "web")} · ${c.last.from === "customer" ? "them" : c.last.from}: ${esc(c.last.text.slice(0, 90))}</div></div>`).join("") : '<div class="empty">No conversations yet.</div>';
+
+    // timeline
+    $("events").innerHTML = s.events.map((e) => `<li><time>${clock(e.at)}</time><span>${esc(e.text)}</span></li>`).join("") || '<li class="empty">Nothing yet.</li>';
+  }
+
+  // ---- actions (event delegation) ----
+  document.addEventListener("input", (e) => { if (e.target.dataset.draft) drafts[e.target.dataset.draft] = e.target.value; });
+  document.addEventListener("change", async (e) => {
+    const id = e.target.dataset.assign;
+    if (id) { await post(`/api/operator/tickets/${id}`, { assignee: e.target.value, status: e.target.value ? "in_progress" : undefined }); e.target.blur(); load(true); }
+  });
+  document.addEventListener("submit", async (e) => {
+    const f = e.target;
+    if (f.dataset.reply) {
+      e.preventDefault();
+      const text = f.querySelector("input").value.trim(); if (!text) return;
+      await post(`/api/operator/tickets/${f.dataset.reply}`, { reply: text });
+      delete drafts["r" + f.dataset.reply]; document.activeElement.blur(); load(true);
+    } else if (f.dataset.faq) {
+      e.preventDefault();
+      const answer = f.querySelector("textarea").value.trim();
+      if (!answer) { alert("Write the answer first."); return; }
+      await post(`/api/operator/faq-suggestions/${f.dataset.faq}`, { action: "approve", answer });
+      delete drafts["f" + f.dataset.faq]; document.activeElement.blur(); load(true);
+    } else if (f.id === "callForm") {
+      e.preventDefault();
+      const phone = $("callPhone").value.trim(); if (!phone) return;
+      await post("/api/operator/missed-call", { phone, channel: $("callChannel").value });
+      $("callPhone").value = ""; $("callPhone").blur(); load(true);
+    }
+  });
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.resolve) { await post(`/api/operator/tickets/${t.dataset.resolve}`, { status: "resolved" }); load(true); }
+    else if (t.dataset.book) {
+      const [id, action] = t.dataset.book.split(":");
+      if (action === "reject" && !confirm("Reject this hold and tell the customer?")) return;
+      await post(`/api/operator/bookings/${id}/${action}`); load(true);
+    }
+    else if (t.dataset.slot) {
+      const [activity, slot, cancelled] = t.dataset.slot.split("|");
+      if (cancelled === "1") {
+        if (confirm(`Reopen ${fmtSlot(slot)}?`)) { await post("/api/operator/slots/restore", { activity, slot }); load(true); }
+      } else {
+        const reason = prompt(`Cancel ${fmtSlot(slot)} ${state.activities[activity].name}?\nEveryone booked gets a WhatsApp with options to move or get a refund.\n\nReason shown to customers:`, "high river level");
+        if (reason !== null) { const r = await post("/api/operator/slots/cancel", { activity, slot, reason: reason || "high river level" }); alert(`Slot cancelled. ${r.affected} booking(s) messaged.`); load(true); }
+      }
+    }
+    else if (t.dataset.faqreject) { await post(`/api/operator/faq-suggestions/${t.dataset.faqreject}`, { action: "reject" }); load(true); }
+    else if (t.dataset.convo) openConvo(t.dataset.convo);
+    else if (t.dataset.demoprofile) { await post("/api/operator/customers/demo-profile", { phone: t.dataset.demoprofile }); openConvo(t.dataset.demoprofile); load(true); }
+    else if (t.id === "resetBtn") { if (confirm("Reset all demo data? Chats, tickets and holds will be cleared.")) { await post("/api/operator/reset"); load(true); } }
+    else if (t.id === "dlgClose") $("dlg").close();
+  });
+
+  async function openConvo(phone) {
+    const d = await api(`/api/operator/conversation?phone=${encodeURIComponent(phone)}`);
+    const c = d.customer || {};
+    $("dlgTitle").textContent = c.name || showPhone(phone);
+    $("dlgSub").textContent = `${showPhone(phone)} · ${c.registered ? "Bucketlistt customer" : "new customer"} · ${c.channel || "web"}`;
+    const mem = Object.entries(c.memory || {});
+    const p = c.profile || {};
+    const prof = c.registered && p.pastTrips
+      ? `<div class="mem"><b>Bucketlistt profile</b><br>${esc(p.city || "")} · ${esc(p.tier || "")} member since ${esc(p.memberSince || "")} · ${p.pastTrips.length} past trip(s)${p.pastTrips.map((t) => `<br>• ${esc(t.date)} ${esc(t.activity)}, ${t.people} people, ${t.rating}/5`).join("")}${p.preferences ? `<br>Prefers: ${esc(p.preferences)}` : ""}</div>`
+      : `<div class="mem"><b>Not on Bucketlistt.</b> <button class="btn" data-demoprofile="${esc(phone)}">Link a demo Bucketlistt profile</button></div>`;
+    $("dlgBody").innerHTML =
+      `<div class="mem"><b>What the bot remembers</b><br>${mem.length ? mem.map(([k, v]) => `${esc(k.replace(/_/g, " "))}: <b>${esc(Array.isArray(v) ? v.join(", ") : v)}</b>`).join(" · ") : "Nothing yet"}</div>` +
+      prof + d.messages.map((m) => `<div class="bub ${m.from}">${m.from === "team" ? "<b>Team: </b>" : ""}${esc(m.text)}<small>${clock(m.at)}</small></div>`).join("");
+    $("dlg").showModal();
+    $("dlgBody").scrollTop = 1e9;
+  }
+
+  if (key) load(true).catch(() => {}); else showLogin();
+  setInterval(() => key && load().catch(() => {}), 4000);
+</script>
+</body>
+</html>
