@@ -1,0 +1,20 @@
+# One-click setup on Render (render.com): New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: rushdesk
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run cloud
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPERATOR_KEY
+        sync: false
+      - key: MISSED_CALL_KEY
+        sync: false
+      - key: INTERNAL_KEY
+        generateValue: true

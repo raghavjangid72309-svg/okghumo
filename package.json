@@ -11,7 +11,8 @@
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
     "chat": "node --env-file-if-exists=.env src/cli.js",
-    "qr": "node --env-file-if-exists=.env src/wa-qr.js"
+    "qr": "node --env-file-if-exists=.env src/wa-qr.js",
+    "cloud": "node src/cloud.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",

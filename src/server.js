@@ -29,6 +29,18 @@ const wrap = (fn) => async (req, res) => {
   }
 };
 
+// WhatsApp QR page on the public site (for cloud hosting). Needs the operator passcode:
+// whoever scans this QR takes over the bot.
+app.get("/whatsapp-qr", async (req, res) => {
+  if (!process.env.OPERATOR_KEY || !safeEq(req.query.key, process.env.OPERATOR_KEY)) return res.status(401).send("Add ?key=<OPERATOR_KEY> to the link.");
+  try {
+    const page = await (await fetch(`http://127.0.0.1:${process.env.QR_PORT || 3001}/`)).text();
+    res.type("html").send(page);
+  } catch {
+    res.status(503).send("WhatsApp bot is starting, refresh in a few seconds.");
+  }
+});
+
 // ---------------- customer side ----------------
 app.post("/api/chat", wrap(async (req) => {
   const phone = S.normPhone(req.body?.phone);
