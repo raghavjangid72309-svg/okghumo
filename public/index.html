@@ -74,40 +74,42 @@
   .price .amt { font-size: 26px; margin-top: 2px; }
   .price .rule { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
 
-  /* Hero: glass pane that shatters, photo trail behind the text */
+  /* ---------- Hero effects: glass pane that shatters, then a photo trail ---------- */
   .hero { position: relative; overflow: hidden; isolation: isolate; }
   .hero .wrap { position: relative; z-index: 2; }
-  .trail { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-  .trail img { position: absolute; width: clamp(120px, 13vw, 180px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; border: 5px solid #fff; box-shadow: 0 22px 40px -18px rgba(19,35,27,.6); opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) scale(.55); animation: trail 1.05s cubic-bezier(.2,.75,.25,1) forwards; }
-  @keyframes trail {
-    18% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
-    65% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, calc(-50% + 26px)) rotate(var(--r)) scale(.9); }
-  }
-  .glass { position: absolute; inset: 0; z-index: 5; cursor: pointer; perspective: 900px; }
-  .glass .pane, .glass .shard { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255,255,255,.55) 0%, rgba(232,242,236,.28) 38%, rgba(255,255,255,.42) 62%, rgba(214,232,222,.22) 100%); -webkit-backdrop-filter: blur(9px) saturate(1.15); backdrop-filter: blur(9px) saturate(1.15); }
-  .glass .shard { will-change: transform, opacity; transform-origin: var(--ox) var(--oy); }
-  .glass .glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.5) 34%, transparent 40%, transparent 56%, rgba(255,255,255,.3) 58%, transparent 62%); }
-  .glass .hint { position: absolute; left: 50%; top: min(50%, 38vh); transform: translate(-50%, -50%); text-align: center; pointer-events: none; color: var(--green); }
-  .glass .hint b { display: block; font-family: ui-serif, Georgia, serif; font-weight: 500; font-size: clamp(30px, 4.4vw, 52px); letter-spacing: -.02em; }
-  .glass .hint span { font-size: 15px; color: var(--ink-soft); }
-  .glass .cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .glass.broken .shard { transition: transform 1.15s cubic-bezier(.45,.05,.85,.55), opacity .9s ease-in .25s; transition-delay: var(--d), calc(var(--d) + .25s); opacity: 0; }
-  .glass.broken .hint, .glass.broken .glare, .glass.broken .cracks { opacity: 0; transition: opacity .15s; }
-  .glass.gone { display: none; }
+  .hero.shake { animation: shake .22s linear; }
+  @keyframes shake { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
 
-  /* Pour scroll: each section fills in from the top like water, following the scroll */
+  .glass { position: absolute; inset: 0; z-index: 6; cursor: pointer; perspective: 1100px; }
+  .glass .pane, .glass .shard { background: linear-gradient(120deg, rgba(255,255,255,.46), rgba(236,246,240,.22) 45%, rgba(255,255,255,.34)); -webkit-backdrop-filter: blur(4px) saturate(1.1); backdrop-filter: blur(4px) saturate(1.1); }
+  .glass .pane { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), inset 0 0 120px rgba(255,255,255,.35); }
+  .glass .sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .glass .sheen::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 22%; left: -30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); animation: sheen 3.2s ease-in-out .4s infinite; }
+  @keyframes sheen { 0% { left: -30%; } 55%, 100% { left: 120%; } }
+  .glass .hint { position: absolute; left: 50%; top: min(46%, 34vh); transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: rgba(255,255,255,.82); border: 1px solid rgba(15,92,60,.18); box-shadow: 0 16px 40px -18px rgba(19,35,27,.45); color: var(--green); font-weight: 650; font-size: 15px; white-space: nowrap; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; }
+  .glass .hint svg { width: 20px; height: 20px; }
+  @keyframes nudge { 50% { transform: translate(-50%, calc(-50% - 4px)); } }
+  .glass .shard { position: absolute; will-change: transform, opacity; }
+  .glass .shard svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .glass .shard polygon { fill: none; stroke: rgba(255,255,255,.95); stroke-width: 3; stroke-linejoin: round; }
+  .glass .cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .glass .flash { position: absolute; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,255,255,0) 65%); pointer-events: none; }
+
+  .trail { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+  .trail img { position: absolute; left: 0; top: 0; width: clamp(150px, 15vw, 220px); aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; box-shadow: 0 26px 50px -22px rgba(19,35,27,.65); will-change: transform, opacity; }
+
+  /* ---------- Pour: each section fills in from the top like water when it comes into view ---------- */
   .pour { position: relative; }
-  .pour .surface { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .pour .surface path { fill: none; stroke: var(--wa); stroke-width: 2.5; stroke-linecap: round; }
+  .pour.dry { clip-path: inset(0 0 100% 0); }
+  .pour .front { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
 
   .credits { font-size: 12px; color: var(--ink-soft); }
   .credits a { color: var(--ink-soft); }
 
   @media (prefers-reduced-motion: reduce) {
-    .glass, .trail, .pour .surface { display: none; }
+    .glass, .trail, .pour .front { display: none; }
+    .pour.dry { clip-path: none; }
   }
-
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13.5px; color: var(--ink-soft); }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
 
@@ -136,8 +138,8 @@
     <div class="trail" id="trail" aria-hidden="true"></div>
     <div class="glass" id="glass" aria-hidden="true">
       <div class="pane"></div>
-      <div class="glare"></div>
-      <div class="hint"><b>Ganga Rapids</b><span>Tap the glass to jump in</span></div>
+      <div class="sheen"></div>
+      <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5l-3 3 4 3-2 4 1 5"/><path d="M12 7l5-3M9 10l-6 1M13 13l7 1M11 17l-6 3"/></svg>Tap to break the glass</div>
     </div>
     <div class="wrap">
       <div>
@@ -263,116 +265,189 @@
   setInterval(check, 10000);
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let afterShatter = () => {};
 
   // ---------- Glass shatter (hero) ----------
   (function glassShatter() {
     const glass = $("glass"), hero = $("hero");
     if (calm) { glass.remove(); return; }
     let done = false;
-    const rnd = (a, b) => a + Math.random() * (b - a);
 
     function shatter(ix, iy) {
       if (done) return;
       done = true;
       const W = glass.clientWidth, H = glass.clientHeight, R = Math.hypot(W, H);
-      // Crack pattern: rays from the impact point, crossed by rings. Each cell becomes one shard.
-      const N = 13, rings = [0, 0.07, 0.17, 0.34, 0.6, 1.2].map((f) => f * R);
-      const angles = Array.from({ length: N }, (_, i) => ((i + rnd(-0.3, 0.3)) / N) * Math.PI * 2);
-      const V = angles.map((a) => rings.map((r, j) => {
-        const jr = j === 0 ? 0 : r * rnd(0.85, 1.12), ja = a + (j ? rnd(-0.08, 0.08) : 0);
-        return [ix + Math.cos(ja) * jr, iy + Math.sin(ja) * jr];
+      // Rays from the impact point, crossed by uneven rings. Each cell is a shard; outer cells split in two.
+      const N = 10, rings = [0, 0.06, 0.15, 0.3, 0.52, 0.85, 1.4].map((f) => f * R);
+      const ang = Array.from({ length: N }, (_, i) => ((i + rnd(-0.35, 0.35)) / N) * Math.PI * 2);
+      const V = ang.map((a) => rings.map((r, j) => {
+        const rr = j ? r * rnd(0.82, 1.15) : 0, aa = a + (j ? rnd(-0.1, 0.1) : 0);
+        return [ix + Math.cos(aa) * rr, iy + Math.sin(aa) * rr];
       }));
-      const lines = [];
-      glass.querySelector(".pane").remove();
+      const polys = [];
       for (let i = 0; i < N; i++) {
         const k = (i + 1) % N;
         for (let j = 0; j < rings.length - 1; j++) {
-          const pts = [V[i][j], V[k][j], V[k][j + 1], V[i][j + 1]];
-          const cx = pts.reduce((t, p) => t + p[0], 0) / 4, cy = pts.reduce((t, p) => t + p[1], 0) / 4;
-          if (cx < -R * 0.2 || cx > W + R * 0.2 || cy < -R * 0.2 || cy > H + R * 0.2) continue;
-          const el = document.createElement("div");
-          el.className = "shard";
-          el.style.clipPath = `polygon(${pts.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",")})`;
-          el.style.setProperty("--ox", `${cx}px`);
-          el.style.setProperty("--oy", `${cy}px`);
-          const dx = cx - ix, dy = cy - iy, d = Math.hypot(dx, dy) || 1;
-          el.style.setProperty("--d", `${Math.min(d / R, 1) * 0.22}s`);
-          el.dataset.to = `translate3d(${(dx / d) * rnd(40, 160)}px, ${(dy / d) * rnd(30, 120) + rnd(380, 720)}px, ${rnd(-80, 160)}px) rotateX(${rnd(-70, 70)}deg) rotateY(${rnd(-70, 70)}deg) rotateZ(${rnd(-50, 50)}deg)`;
-          glass.insertBefore(el, glass.querySelector(".glare"));
-          lines.push(`M${pts[0]}L${pts[1]}`, `M${pts[1]}L${pts[2]}`);
+          const q = [V[i][j], V[k][j], V[k][j + 1], V[i][j + 1]];
+          if (j >= 2) { polys.push([q[0], q[1], q[2]], [q[0], q[2], q[3]]); } else polys.push(j === 0 ? [q[0], q[2], q[3]] : q);
         }
       }
-      const svg = `<svg class="cracks" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${lines.join("")}" stroke="rgba(15,92,60,.35)" stroke-width="2.2" fill="none" transform="translate(.8 .8)"/><path d="${lines.join("")}" stroke="#fff" stroke-width="1.3" fill="none"/></svg>`;
-      glass.insertAdjacentHTML("beforeend", svg);
-      // Hold the cracked pane for a beat, then let the pieces fall.
+      const frag = document.createDocumentFragment(), crackD = [], shards = [];
+      for (const pts of polys) {
+        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const x0 = Math.max(Math.min(...xs), -40), y0 = Math.max(Math.min(...ys), -40);
+        const x1 = Math.min(Math.max(...xs), W + 40), y1 = Math.min(Math.max(...ys), H + 40);
+        if (x1 <= 0 || y1 <= 0 || x0 >= W || y0 >= H) continue;
+        const local = pts.map((p) => [p[0] - x0, p[1] - y0]);
+        const el = document.createElement("div");
+        el.className = "shard";
+        Object.assign(el.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px`,
+          clipPath: `polygon(${local.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",")})` });
+        el.innerHTML = `<svg><polygon points="${local.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/></svg>`;
+        frag.appendChild(el);
+        crackD.push("M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L") + "Z");
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = cx - ix, dy = cy - iy, d = Math.hypot(dx, dy) || 1;
+        shards.push({ el, dx: dx / d, dy: dy / d, near: Math.min(d / R, 1) });
+      }
+      glass.querySelector(".pane").remove();
+      glass.querySelector(".hint").remove();
+      glass.prepend(frag);
+      glass.insertAdjacentHTML("beforeend",
+        `<svg class="cracks" viewBox="0 0 ${W} ${H}"><path d="${crackD.join("")}" fill="none" stroke="rgba(19,35,27,.28)" stroke-width="3"/><path d="${crackD.join("")}" fill="none" stroke="#fff" stroke-width="1.6"/></svg>` +
+        `<div class="flash" style="left:${ix}px;top:${iy}px"></div>`);
+      const cracks = glass.querySelector(".cracks");
+      cracks.querySelectorAll("path").forEach((p) => {
+        const L = p.getTotalLength();
+        p.style.strokeDasharray = L;
+        p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+      });
+      glass.querySelector(".flash").animate([{ opacity: 1, transform: "scale(.3)" }, { opacity: 0, transform: "scale(1.6)" }], { duration: 420, fill: "forwards" });
+      hero.classList.add("shake");
+
       setTimeout(() => {
-        glass.classList.add("broken");
-        glass.querySelectorAll(".shard").forEach((el) => (el.style.transform = el.dataset.to));
-      }, 240);
-      setTimeout(() => glass.classList.add("gone"), 1900);
+        cracks.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+        let last = 0;
+        for (const s of shards) {
+          const delay = s.near * 260 + rnd(0, 60), dur = rnd(950, 1350);
+          last = Math.max(last, delay + dur);
+          const spin = `rotateX(${rnd(-80, 80)}deg) rotateY(${rnd(-80, 80)}deg) rotateZ(${rnd(-45, 45)}deg)`;
+          const push = rnd(30, 110) * (1 - s.near * 0.5);
+          s.el.animate([
+            { transform: "translate3d(0,0,0)", opacity: 1 },
+            { transform: `translate3d(${s.dx * push}px, ${s.dy * push * 0.5 - 20}px, ${rnd(20, 120)}px) ${spin}`, opacity: 1, offset: 0.25 },
+            { transform: `translate3d(${s.dx * push * 1.6}px, ${rnd(H * 0.7, H * 1.1)}px, ${rnd(-60, 160)}px) ${spin} rotateZ(${rnd(-90, 90)}deg)`, opacity: 0 },
+          ], { duration: dur, delay, easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" });
+        }
+        setTimeout(() => { glass.remove(); afterShatter(); }, last + 50);
+      }, 300);
     }
 
     glass.addEventListener("pointerdown", (e) => {
       const r = glass.getBoundingClientRect();
       shatter(e.clientX - r.left, e.clientY - r.top);
     });
-    // Nobody tapped? Break it anyway after a moment, near the headline.
-    setTimeout(() => shatter(glass.clientWidth * 0.3, glass.clientHeight * 0.45), 2600);
-    addEventListener("wheel", () => shatter(glass.clientWidth / 2, glass.clientHeight * 0.4), { once: true, passive: true });
+    // Nobody tapped? Break it anyway after a moment, from the headline.
+    setTimeout(() => shatter(glass.clientWidth * 0.32, Math.min(glass.clientHeight * 0.3, 240)), 3200);
+    addEventListener("wheel", () => shatter(glass.clientWidth / 2, Math.min(glass.clientHeight * 0.3, 240)), { once: true, passive: true });
   })();
 
   // ---------- Photo trail (hero) ----------
   (function photoTrail() {
     if (calm) return;
-    const PHOTOS = ["raft-1", "fire-1", "bungee-2", "raft-3", "fire-2", "raft-4", "fire-3"]
-      .map((n) => `/img/trail/${n}.jpg`);
     const ok = [];
-    PHOTOS.forEach((src) => { const im = new Image(); im.onload = () => ok.push(src); im.src = src; });
-    const hero = $("hero"), trail = $("trail");
-    let last = null, i = 0;
-    hero.addEventListener("pointermove", (e) => {
-      if (!ok.length || !$("glass")?.classList.contains("gone") && document.contains($("glass"))) return;
-      const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (last && Math.hypot(x - last[0], y - last[1]) < 90) return;
-      last = [x, y];
-      const im = document.createElement("img");
-      im.src = ok[i++ % ok.length];
-      im.alt = "";
-      im.style.left = `${x}px`;
-      im.style.top = `${y}px`;
-      im.style.setProperty("--r", `${(Math.random() * 16 - 8).toFixed(1)}deg`);
-      im.addEventListener("animationend", () => im.remove());
-      trail.appendChild(im);
+    ["raft-1", "fire-1", "bungee-2", "raft-3", "fire-2", "raft-4", "fire-3"].forEach((n) => {
+      const im = new Image(); im.onload = () => ok.push(im.src); im.src = `/img/trail/${n}.jpg`;
     });
+    const hero = $("hero"), trail = $("trail"), live = [];
+    let ready = false, last = null, i = 0;
+    const MAX = 5, GAP = 120;
+
+    function drop(el) {
+      el.dataset.out = "1";
+      el.animate([{ opacity: 1, transform: el.dataset.t }, { opacity: 0, transform: el.dataset.t.replace(/scale\([^)]*\)/, "scale(.55)") }],
+        { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = () => el.remove();
+    }
+    function spawn(x, y, angleDeg) {
+      if (!ok.length) return;
+      const el = document.createElement("img");
+      el.src = ok[i++ % ok.length];
+      el.alt = "";
+      trail.appendChild(el);
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const t = `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${angleDeg.toFixed(1)}deg) scale(1)`;
+      el.dataset.t = t;
+      el.animate([{ opacity: 0, transform: t.replace("scale(1)", "scale(.6)") }, { opacity: 1, transform: t }],
+        { duration: 380, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "forwards" });
+      live.push(el);
+      while (live.filter((e) => !e.dataset.out).length > MAX) drop(live.find((e) => !e.dataset.out));
+      setTimeout(() => !el.dataset.out && drop(el), 900);
+      for (let k = live.length - 1; k >= 0; k--) if (!live[k].isConnected) live.splice(k, 1);
+    }
+
+    hero.addEventListener("pointermove", (e) => {
+      if (!ready || e.pointerType !== "mouse") return;
+      const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (last && Math.hypot(x - last[0], y - last[1]) < GAP) return;
+      const tilt = last ? Math.max(-10, Math.min(10, (x - last[0]) / 14)) : 0;
+      last = [x, y];
+      spawn(x, y, tilt + rnd(-3, 3));
+    });
+
+    // After the glass breaks, play the trail once along a wave so phones see it too.
+    afterShatter = () => {
+      ready = true;
+      const W = hero.clientWidth, H = Math.min(hero.clientHeight, innerHeight * 0.8), steps = 7;
+      for (let s = 0; s < steps; s++) {
+        setTimeout(() => {
+          const f = s / (steps - 1);
+          spawn(W * (0.12 + 0.76 * f), H * (0.66 + 0.1 * Math.sin(f * Math.PI * 2)), (f - 0.5) * 16);
+        }, s * 130);
+      }
+    };
   })();
 
-  // ---------- Pour scroll ----------
-  (function pourScroll() {
-    const pours = [...document.querySelectorAll(".pour")];
-    if (calm || !pours.length) return;
-    pours.forEach((el) => el.insertAdjacentHTML("beforeend", `<svg class="surface" aria-hidden="true"><path/></svg>`));
-    function frame(t) {
-      const vh = innerHeight;
-      for (const el of pours) {
-        const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
-        // The water line sits near the bottom of the screen and fills the section as you scroll.
-        const line = Math.max(0, Math.min(h + 40, vh * 0.9 - r.top));
-        const p = line / (h + 40);
-        const path = el.querySelector(".surface path");
-        if (p >= 1) { el.style.clipPath = "none"; path.setAttribute("d", ""); continue; }
-        if (r.top > vh || r.bottom < 0) { el.style.clipPath = "inset(0 0 100% 0)"; continue; }
-        const amp = 10 + 10 * Math.sin(p * Math.PI), ph = t / 420, steps = 28, pts = [];
-        for (let s = 0; s <= steps; s++) {
-          const x = (w * s) / steps;
-          const y = line + amp * Math.sin((x / w) * Math.PI * 3 + ph) + amp * 0.4 * Math.sin((x / w) * Math.PI * 7 - ph * 1.6);
-          pts.push([x, Math.max(0, y)]);
+  // ---------- Pour: sections fill from the top like water as they come into view ----------
+  (function pour() {
+    const secs = [...document.querySelectorAll(".pour")];
+    if (calm || !secs.length || !("IntersectionObserver" in window)) return;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    secs.forEach((el) => el.classList.add("dry"));
+
+    function run(el) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const front = document.createElementNS(svgNS, "svg");
+      front.setAttribute("class", "front");
+      front.innerHTML = `<defs><linearGradient id="g${el.dataset.i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa463" stop-opacity="0"/><stop offset="1" stop-color="#1fa463" stop-opacity=".22"/></linearGradient></defs><path class="band" fill="url(#g${el.dataset.i})"/><path class="edge" fill="none" stroke="#1fa463" stroke-width="2.5" stroke-linecap="round"/>`;
+      el.appendChild(front);
+      const band = front.querySelector(".band"), edge = front.querySelector(".edge");
+      const kids = [...el.querySelector(".wrap").children];
+      const start = performance.now(), D = 1150;
+      el.classList.remove("dry");
+      function frame(now) {
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const t = Math.min(1, (now - start) / D), p = ease(t);
+        const A = 16 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 2, line = p * (h + 2 * A) - A, ph = now / 260, pts = [];
+        for (let s = 0; s <= 32; s++) {
+          const x = (w * s) / 32;
+          pts.push([x, line + A * Math.sin((x / w) * Math.PI * 2.4 + ph) + A * 0.35 * Math.sin((x / w) * Math.PI * 6.5 - ph * 1.7)]);
         }
-        el.style.clipPath = `polygon(0 0, ${w}px 0, ${pts.slice().reverse().map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(",")})`;
-        path.setAttribute("d", "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L"));
+        const P = (q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+        el.style.clipPath = `polygon(0 0, ${w}px 0, ${pts.slice().reverse().map((q) => `${q[0].toFixed(1)}px ${Math.max(0, q[1]).toFixed(1)}px`).join(",")})`;
+        edge.setAttribute("d", "M" + pts.map(P).join("L"));
+        band.setAttribute("d", "M" + pts.map((q) => P([q[0], q[1] - 46])).join("L") + "L" + pts.slice().reverse().map(P).join("L") + "Z");
+        front.style.opacity = String(1 - Math.max(0, (t - 0.75) / 0.25));
+        kids.forEach((k, n) => (k.style.transform = `translateY(${(1 - ease(Math.min(1, t * 1.3 - n * 0.08))) * -18}px)`));
+        if (t < 1) requestAnimationFrame(frame);
+        else { el.style.clipPath = ""; front.remove(); kids.forEach((k) => (k.style.transform = "")); }
       }
       requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); run(e.target); }
+    }, { threshold: 0, rootMargin: "0px 0px -18% 0px" });
+    secs.forEach((el, n) => { el.dataset.i = n; io.observe(el); });
   })();
 </script>
 </body>
