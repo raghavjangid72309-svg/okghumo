@@ -6,6 +6,9 @@
 import { makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } from "@whiskeysockets/baileys";
 import QRCode from "qrcode";
 import pino from "pino";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const IMG_DIR = fileURLToPath(new URL("../public/img/", import.meta.url));
 // Replies come from the main server's brain (same memory, tickets and booking rules as the website).
 // [::1] (not "localhost"): other tools (e.g. Docker/Colima port forwards) can grab 127.0.0.1:3000.
 const API = process.env.API_URL || `http://[::1]:${process.env.PORT || 3000}`;
@@ -162,7 +165,15 @@ async function deliverOutbox() {
     const res = await fetch(`${API}/api/internal/outbox`, { headers: { "x-internal-key": KEY } });
     if (!res.ok) return;
     for (const item of await res.json()) {
-      const sent = await currentSock.sendMessage(toJid(item.phone), { text: item.text });
+      const jid = toJid(item.phone);
+      let sent;
+      // Photo card: the reply rides along as the caption. Very long replies go as a separate text.
+      const photo = item.image && !item.image.includes("..") ? (() => { try { return readFileSync(IMG_DIR + item.image); } catch { return null; } })() : null;
+      if (photo && item.text.length <= 900) sent = await currentSock.sendMessage(jid, { image: photo, caption: item.text });
+      else {
+        if (photo) { const p = await currentSock.sendMessage(jid, { image: photo }); if (p?.key?.id) sentByBot.add(p.key.id); }
+        sent = await currentSock.sendMessage(jid, { text: item.text });
+      }
       if (sent?.key?.id) sentByBot.add(sent.key.id);
       console.log(`🤖 -> ${item.phone}: ${item.text.slice(0, 80)}${item.text.length > 80 ? "…" : ""}`);
     }

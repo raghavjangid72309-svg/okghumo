@@ -11,7 +11,7 @@ const op = S.operator;
 const A = op.activities;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 // If the main model is busy (503) or returns broken output, try these next so the customer always gets an answer.
-const MODELS = [MODEL, ...(process.env.GEMINI_FALLBACKS || "gemini-3.5-flash,gemini-2.5-flash,gemini-flash-lite-latest").split(",").map((m) => m.trim())]
+const MODELS = [MODEL, ...(process.env.GEMINI_FALLBACKS || "gemini-3.1-flash-lite,gemini-3.5-flash,gemini-flash-latest").split(",").map((m) => m.trim())]
   .filter((m, i, a) => m && a.indexOf(m) === i);
 const KNOWLEDGE_FILE = fileURLToPath(new URL("../data/knowledge.md", import.meta.url));
 
@@ -26,14 +26,16 @@ const rupees = (n) => "₹" + n.toLocaleString("en-IN");
 const ACTIVE = ["confirmed", "hold", "needs_reschedule"];
 
 // ---------- delivery to the customer (web / WhatsApp / Meta) ----------
-export function sendToCustomer(phone, text, from = "bot") {
+// extra.image: a photo from public/img sent as a card (text becomes its caption).
+export function sendToCustomer(phone, text, from = "bot", extra = {}) {
   const c = S.getCustomer(phone);
   // Made-up demo numbers (919000000xxx) may belong to real people: never message them on a real channel.
   const demoNumber = /^9190000000\d\d$/.test(phone);
   const channel = demoNumber ? "web" : c.channel || "web";
   const msg = S.addMessage(phone, channel, from, text);
+  if (extra.image) msg.image = extra.image;
   if (channel === "whatsapp") {
-    S.getDb().outbox.push({ id: S.nextId("out", "O"), phone, text, channel, at: Date.now() });
+    S.getDb().outbox.push({ id: S.nextId("out", "O"), phone, text, image: extra.image || null, channel, at: Date.now() });
   } else if (channel === "meta") {
     import("./whatsapp.js").then((w) => w.sendText(phone, text)).catch((e) => console.error("Meta send failed:", e.message));
   }
@@ -377,6 +379,21 @@ const HUMAN_WORDS = /\b((talk|speak|connect|chat)\b.{0,25}\b(human|person|someon
 
 // ---------- main entry ----------
 const queues = new Map();
+// ---------- photo cards and numbered replies ----------
+// WhatsApp blocks real buttons on QR-linked numbers, so cards end with numbered options.
+// The customer replies "2"; code turns that back into the option's words before the AI reads it.
+const CONFIRM = "Confirm this hold";
+const PHOTOS = { raft: ["hero.jpg", "trail/raft-1.jpg", "trail/raft-4.jpg"], bungee: ["trail/bungee-2.jpg"] };
+export function photoFor(activity, seed = "") {
+  const list = PHOTOS[String(activity).startsWith("bungee") ? "bungee" : "raft"];
+  const n = [...String(seed)].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  return list[n % list.length];
+}
+function optionsText(options, hinglish) {
+  const head = hinglish ? "Number bhej ke reply karo:" : "Reply with a number:";
+  return [head, ...options.map((o, i) => `*${i + 1}* · ${o}`)].join("\n");
+}
+
 export function handleIncoming(args) {
   const prev = queues.get(args.phone) || Promise.resolve();
   const next = prev.then(() => processMessage(args), () => processMessage(args));
@@ -389,13 +406,22 @@ async function processMessage({ phone, channel, text, name }) {
   c.lastSeen = Date.now();
   c.channel = channel;
   if (name && !c.name) c.name = name;
+  const firstChat = !S.historyFor(phone, 200).some((m) => m.from !== "customer");
+  // "2" after a card with options -> "2 (Hold 9 seats at 1:00 PM)", so the AI knows what was picked.
+  const pick = /^\s*([1-9])\s*[.)]?\s*$/.exec(text);
+  const offered = c.lastOptions || [];
+  c.lastOptions = null;
+  const picked = pick ? offered[pick[1] - 1] : null;
+  if (picked) text = `${pick[1]} (${picked})`;
+  // Language for the options line: a bare number says nothing, so keep the last one.
+  if (!pick) c.lang = detectLanguage(text) || c.lang || null;
   S.addMessage(phone, channel, "customer", text);
   S.logEvent("message", `${c.name || phone}: ${text.slice(0, 120)}`, phone);
 
   let out;
   try {
     const contents = toContents(S.historyFor(phone, 24));
-    const lang = detectLanguage(text);
+    const lang = picked ? c.lang : detectLanguage(text);
     const systemInstruction = systemPrompt(c) + (lang ? `\n\nLANGUAGE: the customer's latest message is in ${lang}. Write "reply" in ${lang}.` : "");
     for (let attempt = 1; ; attempt++) {
       const model = MODELS[(attempt - 1) % MODELS.length];
@@ -430,11 +456,20 @@ async function processMessage({ phone, channel, text, name }) {
   }
 
   const notes = [];
+  let card = null; // { image, options }
 
   // memory
   if (out.memory) {
     for (const [k, v] of Object.entries(out.memory)) if (v !== null && v !== undefined && v !== "") c.memory[k] = v;
     if (out.memory.name && !c.name) c.name = out.memory.name;
+  }
+
+  // "Confirm this hold": the hold already exists, so don't re-check it or send the same card again.
+  if (picked === CONFIRM) {
+    out.booking_request = null;
+    if (!out.ticket?.urgent) out.ticket = null; // the hold itself is on the operator screen
+    const hold = S.getDb().bookings.filter((b) => b.phone === phone && b.status === "hold").at(-1);
+    if (hold) notes.push(`👍 *${hold.id}* is with our team. They confirm within 30 min and send the payment link (20% advance).`);
   }
 
   // booking (code decides)
@@ -447,11 +482,22 @@ async function processMessage({ phone, channel, text, name }) {
           `Our team will confirm within 30 min and send a payment link (20% advance).` +
           (r.guardian ? `\n⚠️ Under-18 jumpers need a parent/guardian present to sign the consent form.` : ""),
       );
+      card = {
+        image: photoFor(r.booking.activity, r.booking.id),
+        options: [CONFIRM, "Change the time or group size", "Talk to a person"],
+      };
     } else if (r.problems.length) {
       notes.push(
         `❌ *Can't hold this:* ${r.problems.join("; ")}.` +
           (r.alternatives.length ? `\nSeats available at: ${r.alternatives.map(fmtSlot).join(", ")}.` : ""),
       );
+      if (r.alternatives.length && a) {
+        const n = r.people || out.booking_request.people;
+        card = {
+          image: photoFor(out.booking_request.activity, phone),
+          options: [...r.alternatives.slice(0, 3).map((s) => `Hold ${n ? n + " seats" : "seats"} at ${fmtSlot(s)}, ${a.name}`), "Talk to a person"],
+        };
+      }
     } else if (r.missing.length) {
       notes.push(`📝 To hold seats I still need: ${r.missing.join(", ")}.`);
     }
@@ -503,10 +549,17 @@ async function processMessage({ phone, channel, text, name }) {
     .trim();
   // While a booking is being checked, the AI may not talk about discounts: the code adds the real total.
   const cleanText = out.booking_request ? dropDiscountTalk(aiText) : aiText;
-  const reply = [cleanText, ...notes].filter(Boolean).join("\n\n");
-  sendToCustomer(phone, reply);
+  // A ticket means a person takes over: no options then.
+  if (out.ticket) card = card && { image: card.image };
+  // First hello gets the operator's photo card, like a business welcome message.
+  if (!card && firstChat) card = { image: "hero.jpg" };
+  const hinglish = (c.lang || "English") !== "English";
+  const tail = card?.options ? [optionsText(card.options, hinglish)] : [];
+  if (card?.options) c.lastOptions = card.options;
+  const reply = [cleanText, ...notes, ...tail].filter(Boolean).join("\n\n");
+  sendToCustomer(phone, reply, "bot", { image: card?.image });
   S.save();
-  return { reply };
+  return { reply, image: card?.image || null };
 }
 
 // ---------- operator-triggered flows ----------

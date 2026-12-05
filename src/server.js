@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import QRCode from "qrcode";
 import * as S from "./store.js";
-import { handleIncoming, missedCall, cancelSlot, sendToCustomer, fmtSlot } from "./brain.js";
+import { handleIncoming, missedCall, cancelSlot, sendToCustomer, fmtSlot, photoFor } from "./brain.js";
 import { markReadAndTyping, isValidSignature } from "./whatsapp.js";
 
 S.load();
@@ -45,7 +45,7 @@ app.get("/api/chat/history", wrap(async (req) => {
     phone,
     known: !!c,
     name: c?.name || null,
-    messages: S.historyFor(phone, 100).map(({ id, from, text, at }) => ({ id, from, text, at })),
+    messages: S.historyFor(phone, 100).map(({ id, from, text, at, image }) => ({ id, from, text, at, image: image || null })),
   };
 }));
 
@@ -249,7 +249,7 @@ app.post("/api/operator/bookings/:id/:action", operatorOnly, wrap(async (req) =>
   const first = db.customers[b.phone]?.name?.split(" ")[0] || "there";
   if (req.params.action === "confirm") {
     b.status = "confirmed";
-    sendToCustomer(b.phone, `✅ Confirmed, ${first}! *${a.name}* at *${fmtSlot(b.slot)}* for ${b.people} (${b.id}).\nPayment link for the 20% advance: (demo, no real payment)\nPlease reach the Shivpuri rafting point 30 min early. See you there! 🌊`, "team");
+    sendToCustomer(b.phone, `✅ Confirmed, ${first}! *${a.name}* at *${fmtSlot(b.slot)}* for ${b.people} (${b.id}).\nPayment link for the 20% advance: (demo, no real payment)\nPlease reach the Shivpuri rafting point 30 min early. See you there! 🌊`, "team", { image: photoFor(b.activity, b.id) });
   } else if (req.params.action === "reject") {
     b.status = "rejected";
     sendToCustomer(b.phone, `Sorry ${first}, we couldn't confirm ${b.id} (${a.name}, ${fmtSlot(b.slot)}). ${req.body?.reason || "Our team will call you with other options."}`, "team");
