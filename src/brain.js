@@ -412,7 +412,10 @@ async function processMessage({ phone, channel, text, name }) {
   c.lastSeen = Date.now();
   c.channel = channel;
   if (name && !c.name) c.name = name;
-  const firstChat = !S.historyFor(phone, 200).some((m) => m.from !== "customer");
+  // Welcome card: a brand-new customer, someone back after 3+ hours, or a plain "hi"/"hello".
+  const lastReply = S.historyFor(phone, 200).filter((m) => m.from !== "customer").at(-1);
+  const greeting = /^\s*(hi+|hello+|hey+|hii+|namaste|namaskar|hola|yo|good (morning|afternoon|evening))\b[\s!.?🙏👋]*$/i.test(text);
+  const firstChat = !lastReply || Date.now() - (lastReply.at || 0) > 3 * 3600e3 || greeting;
   // "2" after a card with options -> "2 (Hold 9 seats at 1:00 PM)", so the AI knows what was picked.
   const pick = /^\s*([1-9])\s*[.)]?\s*$/.exec(text);
   const offered = c.lastOptions || [];
