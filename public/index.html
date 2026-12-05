@@ -74,6 +74,40 @@
   .price .amt { font-size: 26px; margin-top: 2px; }
   .price .rule { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
 
+  /* Hero: glass pane that shatters, photo trail behind the text */
+  .hero { position: relative; overflow: hidden; isolation: isolate; }
+  .hero .wrap { position: relative; z-index: 2; }
+  .trail { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .trail img { position: absolute; width: clamp(120px, 13vw, 180px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; border: 5px solid #fff; box-shadow: 0 22px 40px -18px rgba(19,35,27,.6); opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) scale(.55); animation: trail 1.05s cubic-bezier(.2,.75,.25,1) forwards; }
+  @keyframes trail {
+    18% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+    65% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, calc(-50% + 26px)) rotate(var(--r)) scale(.9); }
+  }
+  .glass { position: absolute; inset: 0; z-index: 5; cursor: pointer; perspective: 900px; }
+  .glass .pane, .glass .shard { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255,255,255,.55) 0%, rgba(232,242,236,.28) 38%, rgba(255,255,255,.42) 62%, rgba(214,232,222,.22) 100%); -webkit-backdrop-filter: blur(9px) saturate(1.15); backdrop-filter: blur(9px) saturate(1.15); }
+  .glass .shard { will-change: transform, opacity; transform-origin: var(--ox) var(--oy); }
+  .glass .glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.5) 34%, transparent 40%, transparent 56%, rgba(255,255,255,.3) 58%, transparent 62%); }
+  .glass .hint { position: absolute; left: 50%; top: min(50%, 38vh); transform: translate(-50%, -50%); text-align: center; pointer-events: none; color: var(--green); }
+  .glass .hint b { display: block; font-family: ui-serif, Georgia, serif; font-weight: 500; font-size: clamp(30px, 4.4vw, 52px); letter-spacing: -.02em; }
+  .glass .hint span { font-size: 15px; color: var(--ink-soft); }
+  .glass .cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .glass.broken .shard { transition: transform 1.15s cubic-bezier(.45,.05,.85,.55), opacity .9s ease-in .25s; transition-delay: var(--d), calc(var(--d) + .25s); opacity: 0; }
+  .glass.broken .hint, .glass.broken .glare, .glass.broken .cracks { opacity: 0; transition: opacity .15s; }
+  .glass.gone { display: none; }
+
+  /* Pour scroll: each section fills in from the top like water, following the scroll */
+  .pour { position: relative; }
+  .pour .surface { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .pour .surface path { fill: none; stroke: var(--wa); stroke-width: 2.5; stroke-linecap: round; }
+
+  .credits { font-size: 12px; color: var(--ink-soft); }
+  .credits a { color: var(--ink-soft); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass, .trail, .pour .surface { display: none; }
+  }
+
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13.5px; color: var(--ink-soft); }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
 
@@ -98,7 +132,13 @@
 </header>
 
 <main>
-  <div class="hero">
+  <div class="hero" id="hero">
+    <div class="trail" id="trail" aria-hidden="true"></div>
+    <div class="glass" id="glass" aria-hidden="true">
+      <div class="pane"></div>
+      <div class="glare"></div>
+      <div class="hint"><b>Ganga Rapids</b><span>Tap the glass to jump in</span></div>
+    </div>
     <div class="wrap">
       <div>
         <span class="status" id="status"><span class="dot"></span><span id="statusText">Checking WhatsApp…</span></span>
@@ -122,7 +162,7 @@
     </div>
   </div>
 
-  <section>
+  <section class="pour">
     <div class="wrap">
       <span class="kicker">Try it</span>
       <h2 class="big serif">Tap a message to send it on WhatsApp</h2>
@@ -131,7 +171,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="pour">
     <div class="wrap">
       <span class="kicker">How it works</span>
       <h2 class="big serif">The AI talks. The booking system decides.</h2>
@@ -144,7 +184,7 @@
     </div>
   </section>
 
-  <section>
+  <section class="pour">
     <div class="wrap">
       <span class="kicker">Today's activities</span>
       <h2 class="big serif">Prices and rules the bot follows</h2>
@@ -161,6 +201,7 @@
 <footer>
   <div class="wrap">
     <span>Hackathon concept for The Next Bet × Bucketlistt. Made-up operator and data.</span>
+    <span class="credits">Photos from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Rafting_in_rishikesh.jpg">EzhilanG</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:River_Rafting_in_Ganga_Near_Ram_Jhula_Rishikesh_02.jpg">Goutam1962</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Rishikesh_rafting_point.jpg">Goel.tushar042</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Bungee_jumping_outside_Macau_Tower.jpg">Ellanor</a> (public domain), <a href="https://commons.wikimedia.org/wiki/File:Campfire_and_sparks_in_Anttoora_1.jpg">kallerna</a> (CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:Campfire_flames_at_night.jpg">Marc-Lautenbacher</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Midnight_Campfire_at_the_Beach_2026.jpg">SutKartonu</a> (CC0).</span>
     <span><a href="/operator.html">Operator screen</a> · <a href="/chat.html">Web chat (backup)</a></span>
   </div>
 </footer>
@@ -220,6 +261,119 @@
   render();
   check();
   setInterval(check, 10000);
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Glass shatter (hero) ----------
+  (function glassShatter() {
+    const glass = $("glass"), hero = $("hero");
+    if (calm) { glass.remove(); return; }
+    let done = false;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    function shatter(ix, iy) {
+      if (done) return;
+      done = true;
+      const W = glass.clientWidth, H = glass.clientHeight, R = Math.hypot(W, H);
+      // Crack pattern: rays from the impact point, crossed by rings. Each cell becomes one shard.
+      const N = 13, rings = [0, 0.07, 0.17, 0.34, 0.6, 1.2].map((f) => f * R);
+      const angles = Array.from({ length: N }, (_, i) => ((i + rnd(-0.3, 0.3)) / N) * Math.PI * 2);
+      const V = angles.map((a) => rings.map((r, j) => {
+        const jr = j === 0 ? 0 : r * rnd(0.85, 1.12), ja = a + (j ? rnd(-0.08, 0.08) : 0);
+        return [ix + Math.cos(ja) * jr, iy + Math.sin(ja) * jr];
+      }));
+      const lines = [];
+      glass.querySelector(".pane").remove();
+      for (let i = 0; i < N; i++) {
+        const k = (i + 1) % N;
+        for (let j = 0; j < rings.length - 1; j++) {
+          const pts = [V[i][j], V[k][j], V[k][j + 1], V[i][j + 1]];
+          const cx = pts.reduce((t, p) => t + p[0], 0) / 4, cy = pts.reduce((t, p) => t + p[1], 0) / 4;
+          if (cx < -R * 0.2 || cx > W + R * 0.2 || cy < -R * 0.2 || cy > H + R * 0.2) continue;
+          const el = document.createElement("div");
+          el.className = "shard";
+          el.style.clipPath = `polygon(${pts.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",")})`;
+          el.style.setProperty("--ox", `${cx}px`);
+          el.style.setProperty("--oy", `${cy}px`);
+          const dx = cx - ix, dy = cy - iy, d = Math.hypot(dx, dy) || 1;
+          el.style.setProperty("--d", `${Math.min(d / R, 1) * 0.22}s`);
+          el.dataset.to = `translate3d(${(dx / d) * rnd(40, 160)}px, ${(dy / d) * rnd(30, 120) + rnd(380, 720)}px, ${rnd(-80, 160)}px) rotateX(${rnd(-70, 70)}deg) rotateY(${rnd(-70, 70)}deg) rotateZ(${rnd(-50, 50)}deg)`;
+          glass.insertBefore(el, glass.querySelector(".glare"));
+          lines.push(`M${pts[0]}L${pts[1]}`, `M${pts[1]}L${pts[2]}`);
+        }
+      }
+      const svg = `<svg class="cracks" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${lines.join("")}" stroke="rgba(15,92,60,.35)" stroke-width="2.2" fill="none" transform="translate(.8 .8)"/><path d="${lines.join("")}" stroke="#fff" stroke-width="1.3" fill="none"/></svg>`;
+      glass.insertAdjacentHTML("beforeend", svg);
+      // Hold the cracked pane for a beat, then let the pieces fall.
+      setTimeout(() => {
+        glass.classList.add("broken");
+        glass.querySelectorAll(".shard").forEach((el) => (el.style.transform = el.dataset.to));
+      }, 240);
+      setTimeout(() => glass.classList.add("gone"), 1900);
+    }
+
+    glass.addEventListener("pointerdown", (e) => {
+      const r = glass.getBoundingClientRect();
+      shatter(e.clientX - r.left, e.clientY - r.top);
+    });
+    // Nobody tapped? Break it anyway after a moment, near the headline.
+    setTimeout(() => shatter(glass.clientWidth * 0.3, glass.clientHeight * 0.45), 2600);
+    addEventListener("wheel", () => shatter(glass.clientWidth / 2, glass.clientHeight * 0.4), { once: true, passive: true });
+  })();
+
+  // ---------- Photo trail (hero) ----------
+  (function photoTrail() {
+    if (calm) return;
+    const PHOTOS = ["raft-1", "fire-1", "bungee-2", "raft-3", "fire-2", "raft-4", "fire-3"]
+      .map((n) => `/img/trail/${n}.jpg`);
+    const ok = [];
+    PHOTOS.forEach((src) => { const im = new Image(); im.onload = () => ok.push(src); im.src = src; });
+    const hero = $("hero"), trail = $("trail");
+    let last = null, i = 0;
+    hero.addEventListener("pointermove", (e) => {
+      if (!ok.length || !$("glass")?.classList.contains("gone") && document.contains($("glass"))) return;
+      const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (last && Math.hypot(x - last[0], y - last[1]) < 90) return;
+      last = [x, y];
+      const im = document.createElement("img");
+      im.src = ok[i++ % ok.length];
+      im.alt = "";
+      im.style.left = `${x}px`;
+      im.style.top = `${y}px`;
+      im.style.setProperty("--r", `${(Math.random() * 16 - 8).toFixed(1)}deg`);
+      im.addEventListener("animationend", () => im.remove());
+      trail.appendChild(im);
+    });
+  })();
+
+  // ---------- Pour scroll ----------
+  (function pourScroll() {
+    const pours = [...document.querySelectorAll(".pour")];
+    if (calm || !pours.length) return;
+    pours.forEach((el) => el.insertAdjacentHTML("beforeend", `<svg class="surface" aria-hidden="true"><path/></svg>`));
+    function frame(t) {
+      const vh = innerHeight;
+      for (const el of pours) {
+        const r = el.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+        // The water line sits near the bottom of the screen and fills the section as you scroll.
+        const line = Math.max(0, Math.min(h + 40, vh * 0.9 - r.top));
+        const p = line / (h + 40);
+        const path = el.querySelector(".surface path");
+        if (p >= 1) { el.style.clipPath = "none"; path.setAttribute("d", ""); continue; }
+        if (r.top > vh || r.bottom < 0) { el.style.clipPath = "inset(0 0 100% 0)"; continue; }
+        const amp = 10 + 10 * Math.sin(p * Math.PI), ph = t / 420, steps = 28, pts = [];
+        for (let s = 0; s <= steps; s++) {
+          const x = (w * s) / steps;
+          const y = line + amp * Math.sin((x / w) * Math.PI * 3 + ph) + amp * 0.4 * Math.sin((x / w) * Math.PI * 7 - ph * 1.6);
+          pts.push([x, Math.max(0, y)]);
+        }
+        el.style.clipPath = `polygon(0 0, ${w}px 0, ${pts.slice().reverse().map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(",")})`;
+        path.setAttribute("d", "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L"));
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
 </script>
 </body>
 </html>
