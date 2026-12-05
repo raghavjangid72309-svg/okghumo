@@ -167,6 +167,11 @@ async function deliverOutbox() {
     for (const item of await res.json()) {
       const jid = toJid(item.phone);
       let sent;
+      // Phone-line callers may not have WhatsApp: say so in the log instead of failing silently.
+      if (jid.endsWith("@s.whatsapp.net")) {
+        const [check] = await currentSock.onWhatsApp(jid).catch(() => [null]);
+        if (check && !check.exists) { console.log(`⚠️ ${item.phone} is not on WhatsApp, message not sent`); continue; }
+      }
       // Photo card: the reply rides along as the caption. Very long replies go as a separate text.
       const photo = item.image && !item.image.includes("..") ? (() => { try { return readFileSync(IMG_DIR + item.image); } catch { return null; } })() : null;
       // .mp4 files are short silent loops: WhatsApp plays them like a GIF.
