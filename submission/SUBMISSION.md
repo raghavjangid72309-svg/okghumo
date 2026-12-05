@@ -2,10 +2,10 @@
 
 ## 1. Build
 
-- **Live link:** https://specialty-tools-feed-blocked.trycloudflare.com
+- **Live link:** https://surge-cordless-cos-referred.trycloudflare.com
   - Note for reviewers: "Runs from our laptop through a temporary tunnel. The WhatsApp bot is live on our linked number: tap 'Chat on WhatsApp' on the page and send any enquiry."
   - The link changes if `demo.sh` restarts. Check `logs/public-url.txt` before you submit.
-- **Backup web chat (same brain):** https://specialty-tools-feed-blocked.trycloudflare.com/chat.html
+- **Backup web chat (same brain):** https://surge-cordless-cos-referred.trycloudflare.com/chat.html
 - **GitHub:** https://github.com/raghavjangid72309-svg/okghumo
   - The brief wants commits from the whole team. Each teammate pushes their own real work (for example the deck, the README, FAQ answers) from their own account before 11 pm.
 

@@ -36,11 +36,13 @@ keep() {
 keep server   logs/server.log   node --env-file-if-exists=.env src/server.js
 sleep 2
 keep whatsapp logs/whatsapp.log node --env-file-if-exists=.env src/wa-qr.js
-keep tunnel   logs/tunnel.log   npx --yes cloudflared tunnel --url "http://127.0.0.1:$PORT"
+# http2 instead of QUIC: QUIC kept timing out ("no recent network activity") on home Wi-Fi.
+keep tunnel   logs/tunnel.log   npx --yes cloudflared tunnel --url "http://127.0.0.1:$PORT" --protocol http2
 
 KEY=$(grep '^MISSED_CALL_KEY=' .env | cut -d= -f2)
 OPKEY=$(grep '^OPERATOR_KEY=' .env | cut -d= -f2)
 last_url=""
+fails=0
 echo "Starting… (logs are in the logs folder)"
 
 # Watchdog: print the links whenever the tunnel URL changes, and a status line every 30 s.
@@ -49,6 +51,8 @@ while true; do
   if [ -n "$url" ] && [ "$url" != "$last_url" ]; then
     last_url=$url
     echo "$url" > logs/public-url.txt
+    echo "$url/api/hooks/missed-call?key=$KEY&phone=[call_number]" > logs/macrodroid-link.txt
+    fails=0
     cat <<EOF
 
 ==================================================================
@@ -64,6 +68,16 @@ while true; do
 ==================================================================
 
 EOF
+  fi
+  # A quick tunnel can die for good ("Tunnel not found") while cloudflared keeps running.
+  # If the public link fails for about 2 minutes, restart the tunnel: it gets a new link (printed above).
+  if [ -n "$last_url" ]; then
+    if curl -s -o /dev/null -m 10 -f "$last_url/"; then fails=0; else fails=$((fails + 1)); fi
+    if [ "$fails" -ge 4 ]; then
+      echo; echo "[$(date +%H:%M:%S)] Public link is down, restarting the tunnel…" | tee -a logs/tunnel.log
+      pkill -f "cloudflared tunnel --url http://127.0.0.1:$PORT"
+      fails=0
+    fi
   fi
   s=$(curl -s -m 5 "http://127.0.0.1:$PORT/api/public/whatsapp" || true)
   case "$s" in

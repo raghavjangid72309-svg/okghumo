@@ -62,7 +62,8 @@ http
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
   const { version } = await fetchLatestBaileysVersion();
-  const sock = makeWASocket({ version, auth: state, logger: pino({ level: "silent" }) });
+  // Shorter keep-alive and longer timeouts: fewer "Connection closed (408)" drops on a shaky connection.
+  const sock = makeWASocket({ version, auth: state, logger: pino({ level: "silent" }), keepAliveIntervalMs: 15000, connectTimeoutMs: 60000, defaultQueryTimeoutMs: 60000 });
   currentSock = sock;
 
   sock.ev.on("creds.update", saveCreds);
