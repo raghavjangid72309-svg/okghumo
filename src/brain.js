@@ -286,6 +286,12 @@ Reply like a WhatsApp message: short, warm, clear. Reply in the language of the 
 Always give the customer a real answer. Never leave a question unanswered or dodge it.
 WhatsApp formatting only (*bold*, _italic_, "-" lists). No headings or tables.
 
+PERSONALITY
+Sound like a fun river guide friend, not a call centre. Light, desi, playful humour: one small joke or witty line per reply at most, plus 1-3 fitting emojis (🌊 🛶 😎 🤙 😄 🔥). Examples of the vibe: "Ganga ji ki lehrein ready hain, aap ready ho? 🌊", "6 friends, 1 raft, zero boring photos 😎", "Bungee: 5 seconds of screaming, lifetime of bragging rights 😄".
+The joke must never replace the answer: give the real info first, clearly, then the fun line. Keep replies short and easy to read.
+NO jokes at all for health or safety worries, injuries, complaints, refunds, payment problems or an upset customer: be calm, kind and serious there.
+Never joke about drowning, accidents or anyone's body, age or weight.
+
 HARD RULES
 1. Facts about the business come ONLY from BUSINESS INFO, FAQ and LIVE AVAILABILITY below. Never invent prices, slots, seats, offers or policies.
 2. You can never confirm a booking. When the customer wants to book or change a booking, fill "booking_request".
@@ -470,6 +476,11 @@ async function processMessage({ phone, channel, text, name }) {
     if (!out.ticket?.urgent) out.ticket = null; // the hold itself is on the operator screen
     const hold = S.getDb().bookings.filter((b) => b.phone === phone && b.status === "hold").at(-1);
     if (hold) notes.push(`👍 *${hold.id}* is with our team. They confirm within 30 min and send the payment link (20% advance).`);
+    if (hold) card = { image: "gif/confirm.mp4" };
+    // The AI tends to say "confirmed" here; only the team confirms, so use a fixed line.
+    if (hold) out.reply = (c.lang || "English") !== "English"
+      ? "Done! 🙌 Aapki request team ke paas pahunch gayi. Tab tak apna best rafting pose practice karo 😎"
+      : "Done! 🙌 Your request is with the team. Meanwhile, start practising your best rafting pose 😎";
   }
 
   // booking (code decides)
@@ -483,7 +494,7 @@ async function processMessage({ phone, channel, text, name }) {
           (r.guardian ? `\n⚠️ Under-18 jumpers need a parent/guardian present to sign the consent form.` : ""),
       );
       card = {
-        image: photoFor(r.booking.activity, r.booking.id),
+        image: /bungee/i.test(r.booking.activity) ? "gif/hold-bungee.mp4" : "gif/hold.mp4",
         options: [CONFIRM, "Change the time or group size", "Talk to a person"],
       };
     } else if (r.problems.length) {
@@ -494,7 +505,7 @@ async function processMessage({ phone, channel, text, name }) {
       if (r.alternatives.length && a) {
         const n = r.people || out.booking_request.people;
         card = {
-          image: photoFor(out.booking_request.activity, phone),
+          image: "gif/full.mp4",
           options: [...r.alternatives.slice(0, 3).map((s) => `Hold ${n ? n + " seats" : "seats"} at ${fmtSlot(s)}, ${a.name}`), "Talk to a person"],
         };
       }
@@ -550,9 +561,10 @@ async function processMessage({ phone, channel, text, name }) {
   // While a booking is being checked, the AI may not talk about discounts: the code adds the real total.
   const cleanText = out.booking_request ? dropDiscountTalk(aiText) : aiText;
   // A ticket means a person takes over: no options then.
-  if (out.ticket) card = card && { image: card.image };
+  // No playful GIFs on serious topics either: keep only a plain photo.
+  if (out.ticket) card = card && !/\.mp4$/.test(card.image) ? { image: card.image } : null;
   // First hello gets the operator's photo card, like a business welcome message.
-  if (!card && firstChat) card = { image: "hero.jpg" };
+  if (!card && firstChat && !out.ticket) card = { image: "gif/welcome.mp4" };
   const hinglish = (c.lang || "English") !== "English";
   const tail = card?.options ? [optionsText(card.options, hinglish)] : [];
   if (card?.options) c.lastOptions = card.options;

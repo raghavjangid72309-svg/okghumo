@@ -169,9 +169,11 @@ async function deliverOutbox() {
       let sent;
       // Photo card: the reply rides along as the caption. Very long replies go as a separate text.
       const photo = item.image && !item.image.includes("..") ? (() => { try { return readFileSync(IMG_DIR + item.image); } catch { return null; } })() : null;
-      if (photo && item.text.length <= 900) sent = await currentSock.sendMessage(jid, { image: photo, caption: item.text });
+      // .mp4 files are short silent loops: WhatsApp plays them like a GIF.
+      const media = photo && (/\.mp4$/.test(item.image) ? { video: photo, gifPlayback: true } : { image: photo });
+      if (media && item.text.length <= 900) sent = await currentSock.sendMessage(jid, { ...media, caption: item.text });
       else {
-        if (photo) { const p = await currentSock.sendMessage(jid, { image: photo }); if (p?.key?.id) sentByBot.add(p.key.id); }
+        if (media) { const p = await currentSock.sendMessage(jid, media); if (p?.key?.id) sentByBot.add(p.key.id); }
         sent = await currentSock.sendMessage(jid, { text: item.text });
       }
       if (sent?.key?.id) sentByBot.add(sent.key.id);

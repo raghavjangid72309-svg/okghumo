@@ -198,7 +198,7 @@
     for (const m of list) {
       const el = document.createElement("div");
       el.className = "msg " + m.from;
-      el.innerHTML = (m.image && /^[\w\/.-]+$/.test(m.image) && !m.image.includes("..") ? `<img class="card-img" src="/img/${m.image}" alt="">` : "") + (m.from === "team" ? '<span class="who">Team (human)</span>' : "") + format(m.text) + `<span class="time">${time(m.at)}</span>`;
+      el.innerHTML = (m.image && /^[\w\/.-]+$/.test(m.image) && !m.image.includes("..") ? (/\.mp4$/.test(m.image) ? `<video class="card-img" src="/img/${m.image}" autoplay loop muted playsinline></video>` : `<img class="card-img" src="/img/${m.image}" alt="">`) : "") + (m.from === "team" ? '<span class="who">Team (human)</span>' : "") + format(m.text) + `<span class="time">${time(m.at)}</span>`;
       messages.insertBefore(el, typing);
     }
     messages.scrollTop = messages.scrollHeight;
