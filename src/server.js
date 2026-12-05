@@ -31,21 +31,24 @@ const wrap = (fn) => async (req, res) => {
 
 // WhatsApp QR page on the public site (for cloud hosting). Needs the operator passcode:
 // whoever scans this QR takes over the bot. The passcode is typed into a box and kept in a cookie.
+// Forgiving about copy-paste: spaces, quotes or the whole "OPERATOR_KEY=..." line.
+const cleanKey = (v) => String(v || "").trim().replace(/^OPERATOR_KEY\s*=\s*/i, "").replace(/^["']|["']$/g, "").trim();
+const qrKeyOk = (v) => !!process.env.OPERATOR_KEY && safeEq(cleanKey(v), cleanKey(process.env.OPERATOR_KEY));
 const qrCookie = (req) => (req.get("cookie") || "").match(/(?:^|;\s*)qrkey=([^;]+)/)?.[1];
 app.post("/whatsapp-qr", (req, res) => {
-  const key = String(req.body?.key || "");
-  if (!process.env.OPERATOR_KEY || !safeEq(key, process.env.OPERATOR_KEY)) return res.redirect(303, "/whatsapp-qr?wrong=1");
+  const key = cleanKey(req.body?.key);
+  if (!qrKeyOk(key)) return res.redirect(303, "/whatsapp-qr?wrong=1");
   res.setHeader("Set-Cookie", `qrkey=${encodeURIComponent(key)}; HttpOnly; Secure; SameSite=Strict; Path=/whatsapp-qr; Max-Age=3600`);
   res.redirect(303, "/whatsapp-qr");
 });
 app.get("/whatsapp-qr", async (req, res) => {
   const key = req.query.key || decodeURIComponent(qrCookie(req) || "");
-  if (!process.env.OPERATOR_KEY || !safeEq(key, process.env.OPERATOR_KEY)) {
+  if (!qrKeyOk(key)) {
     return res.status(401).type("html").send(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhatsApp QR</title></head>
 <body style="font-family:system-ui;text-align:center;padding:40px 16px">
 <h2>Connect WhatsApp</h2><p>Enter the operator passcode to see the QR code.</p>
 ${req.query.wrong ? '<p style="color:#c00">Wrong passcode, try again.</p>' : ""}
-<form method="post" action="/whatsapp-qr"><input name="key" type="password" placeholder="Operator passcode" autofocus style="padding:10px;font-size:16px;width:260px">
+<form method="post" action="/whatsapp-qr"><input name="key" type="text" placeholder="Operator passcode" autofocus style="padding:10px;font-size:16px;width:260px">
 <button style="padding:10px 16px;font-size:16px">Show QR</button></form></body></html>`);
   }
   try {
