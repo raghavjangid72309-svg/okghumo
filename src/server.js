@@ -203,6 +203,14 @@ app.get("/api/operator/state", operatorOnly, (_req, res) => {
       missedCalls: db.missedCalls.length,
       faqPending: db.faqSuggestions.filter((s) => s.status === "pending").length,
     },
+    // Movie quiz: the discount given on quiz bookings is what each new customer cost us.
+    quiz: (() => {
+      const played = customers.filter((c) => c.movieQuiz && c.movieQuiz !== "skipped").length;
+      const won = customers.filter((c) => c.reward).length;
+      const used = db.bookings.filter((b) => /^quiz/.test(b.discountLabel || "") && b.status !== "rejected");
+      const given = used.reduce((t, b) => t + (b.discount || 0), 0);
+      return { sent: customers.filter((c) => c.movieQuiz).length, played, won, booked: used.length, given, perBooking: used.length ? Math.round(given / used.length) : 0 };
+    })(),
     tickets: [...db.tickets].reverse(),
     bookings: db.bookings.map((b) => ({ ...b, name: db.customers[b.phone]?.name || null, activityName: A[b.activity]?.name, slotLabel: fmtSlot(b.slot) })).reverse(),
     faqSuggestions: [...db.faqSuggestions].sort((a, b) => b.count - a.count),

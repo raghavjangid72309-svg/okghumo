@@ -244,7 +244,7 @@
       const [label, color] = statusPill[b.status] || [b.status, ""];
       return `<div class="item">
         <div class="row"><span class="who">${esc(b.name || showPhone(b.phone))} <span class="muted">· ${esc(b.id)}</span></span><span class="pill ${color}">${esc(label)}</span></div>
-        <div>${esc(b.activityName)} · <b>${esc(b.slotLabel)}</b> · ${b.people} ${b.people === 1 ? "person" : "people"}${b.total ? ` · ₹${b.total.toLocaleString("en-IN")}` : ""}</div>
+        <div>${esc(b.activityName)} · <b>${esc(b.slotLabel)}</b> · ${b.people} ${b.people === 1 ? "person" : "people"}${b.total ? ` · ₹${b.total.toLocaleString("en-IN")}` : ""}${b.discount ? ` <span class="muted">(₹${b.discount.toLocaleString("en-IN")} off, ${esc(b.discountLabel || "group discount")})</span>` : ""}</div>
         <div class="muted">${esc(b.source || "")}${b.ages?.length ? ` · ages ${b.ages.join(", ")}` : ""}${b.guardianNeeded ? " · <b>guardian needed</b>" : ""}${b.history?.length ? ` · was: ${esc(b.history.at(-1).from)}` : ""}</div>
         <div class="actions">
           ${b.status === "hold" ? `<button class="btn primary" data-book="${esc(b.id)}:confirm">Confirm & send payment link</button><button class="btn danger" data-book="${esc(b.id)}:reject">Reject</button>` : ""}
@@ -255,9 +255,13 @@
 
     // missed calls
     $("mCount").textContent = s.missedCalls.length;
-    $("calls").innerHTML = s.missedCalls.length ? s.missedCalls.map((c) => `
+    const q = s.quiz || {};
+    const quizLine = q.sent ? `<div class="item"><div class="row"><span class="who">🎬 Movie quiz</span></div>
+      <div>${q.sent} sent · ${q.played} played · ${q.won} won · <b>${q.booked} booked</b></div>
+      <div class="muted">Discount given: ₹${(q.given || 0).toLocaleString("en-IN")}${q.booked ? ` · <b>₹${q.perBooking.toLocaleString("en-IN")} per new booking</b> (acquisition cost)` : ""}</div></div>` : "";
+    $("calls").innerHTML = quizLine + (s.missedCalls.length ? s.missedCalls.map((c) => `
       <div class="item"><div class="row"><span class="who">${esc(c.name || showPhone(c.phone))}</span><span class="pill ${c.registered ? "green" : "blue"}">${c.registered ? "Bucketlistt customer" : "New"}</span></div>
-      <div class="muted">${clock(c.at)} · auto-replied on WhatsApp · <button class="linkish" data-convo="${esc(c.phone)}">See chat</button></div></div>`).join("") : '<div class="empty">No missed calls yet.</div>';
+      <div class="muted">${clock(c.at)} · auto-replied on WhatsApp · <button class="linkish" data-convo="${esc(c.phone)}">See chat</button></div></div>`).join("") : '<div class="empty">No missed calls yet.</div>');
 
     // slots
     $("slots").innerHTML = Object.entries(s.availability).map(([id, slots]) => `

@@ -173,9 +173,14 @@ function placeHold(phone, req) {
     return { ...chk, booking: null };
   }
   // Price is worked out here, never by the AI: base price × people, minus the group discount if the group qualifies.
+  // A movie-quiz reward and the group discount don't add up: the bigger one is used.
   const gd = chk.activity.groupDiscount;
   const gross = chk.activity.price * chk.people;
-  const discount = gd && chk.people >= gd.minPeople ? Math.round((gross * gd.percent) / 100) : 0;
+  const groupOff = gd && chk.people >= gd.minPeople ? Math.round((gross * gd.percent) / 100) : 0;
+  const reward = activeReward(S.getCustomer(phone), existing?.id);
+  const quizOff = reward ? Math.round((gross * reward.percent) / 100) : 0;
+  const discount = Math.max(groupOff, quizOff);
+  const discountLabel = !discount ? null : quizOff > groupOff ? `quiz reward ${reward.percent}%, ${reward.code}` : `group discount ${gd.percent}%`;
   const total = gross - discount;
   let booking;
   if (existing) {
@@ -189,6 +194,7 @@ function placeHold(phone, req) {
       status: "hold",
       total,
       discount,
+      discountLabel,
       guardianNeeded: chk.guardian,
       updatedAt: Date.now(),
     });
@@ -206,6 +212,7 @@ function placeHold(phone, req) {
       status: "hold",
       total,
       discount,
+      discountLabel,
       guardianNeeded: chk.guardian,
       source: "AI assistant",
       createdAt: Date.now(),
@@ -213,6 +220,12 @@ function placeHold(phone, req) {
     };
     db.bookings.push(booking);
     S.logEvent("hold", `${booking.id} ${chk.activity.name} ${fmtSlot(req.slot)} × ${chk.people} (${rupees(total)})`, phone);
+  }
+  // The reward belongs to the booking that used it; if the group discount won instead, it stays free.
+  if (reward) {
+    const used = quizOff > groupOff;
+    if (used && reward.usedOn !== booking.id) S.logEvent("quiz_reward", `${booking.id}: ${rupees(quizOff)} off with ${reward.code} (movie quiz, acquisition cost)`, phone);
+    reward.usedOn = used ? booking.id : null;
   }
   return { ...chk, booking };
 }
@@ -251,6 +264,12 @@ function customerText(c) {
     c.registered ? "Registered Bucketlistt customer (demo)." : "New customer: not registered on Bucketlistt (demo). Welcome them warmly.",
     `Remembered from earlier chats: ${JSON.stringify(c.memory || {})}`,
   ];
+  const rw = activeReward(c);
+  if (rw)
+    lines.push(
+      `MOVIE QUIZ REWARD: this customer won ${rw.percent}% off (code ${rw.code}), valid until ${new Date(rw.expiresAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}. ` +
+        `The booking system applies it by itself to their next hold (not added to the group discount: the bigger one is used). You may remind them they have it, but never work out a discounted total yourself.`,
+    );
   const p = c.profile || {};
   if (c.registered && Object.keys(p).length) {
     lines.push("BUCKETLISTT PROFILE (fetched from the customer directory, demo data):");
@@ -434,6 +453,101 @@ function quizStep(c, answer) {
   };
 }
 
+// ---------- Missed-call movie quiz: a new caller's first message is a movie question ----------
+// 3 tries, a new question each time: right on try 1 = 10% off, try 2 = 7%, try 3 = 5%. The code gives and applies the reward, never the AI.
+// Text only (no stills, posters or lyrics). Each answer was checked against the film.
+const MOVIE_QUIZ = [
+  { id: "znmd-sky", q: "🎬 *ZNMD* mein Kabir, Arjun aur Imraan ne Spain mein plane se kya kiya tha? 🪂", a: ["Skydiving", "Paragliding", "Hot-air balloon", "Zipline"], ok: 0 },
+  { id: "znmd-laila", q: "🎬 *ZNMD* mein Laila (Katrina) kis cheez ki instructor thi? 🌊", a: ["Surfing", "Scuba diving", "Yoga", "Salsa"], ok: 1 },
+  { id: "znmd-bulls", q: "🎬 *ZNMD* ka last adventure Pamplona mein kya tha? 🐂", a: ["Flamenco class", "Bull run", "Cliff jump", "Car race"], ok: 1 },
+  { id: "znmd-not", q: "🎬 *ZNMD* mein teeno dost ne inme se kaunsa adventure *nahi* kiya? 🤔", a: ["Scuba diving", "Skydiving", "Bull run", "Bungee jumping"], ok: 3 },
+  { id: "yjhd-trek", q: "🎬 *YJHD* mein Bunny, Naina aur gang kis trip pe gaye the? 🏔️", a: ["Goa beach party", "Manali trek", "Ladakh bike ride", "Kerala houseboat"], ok: 1 },
+  { id: "dch-goa", q: "🎬 *Dil Chahta Hai* mein Akash, Sameer aur Sid kahan trip pe gaye the? 🚗", a: ["Goa", "Manali", "Ooty", "Jaipur"], ok: 0 },
+  { id: "3i-lake", q: "🎬 *3 Idiots* ka last scene Ladakh ki kis jheel pe hai? 🏞️", a: ["Dal Lake", "Pangong Lake", "Naini Lake", "Chilika Lake"], ok: 1 },
+  { id: "tamasha", q: "🎬 *Tamasha* mein Ved aur Tara pehli baar kahan mile the? 🌅", a: ["Paris", "Corsica", "Prague", "Bali"], ok: 1 },
+  { id: "queen", q: "🎬 *Queen* mein Rani akeli honeymoon pe sabse pehle kis sheher gayi? ✈️", a: ["London", "Paris", "Rome", "Dubai"], ok: 1 },
+  { id: "ddd-cruise", q: "🎬 *Dil Dhadakne Do* mein Mehra family ki trip kis pe thi? 🚢", a: ["Train", "Cruise ship", "Road trip", "Houseboat"], ok: 1 },
+  { id: "bmb", q: "🎬 *Bhaag Milkha Bhaag* mein Milkha Singh ko kya naam mila tha? 🏃", a: ["The Flying Sikh", "Iron Man", "Speed King", "Desert Runner"], ok: 0 },
+  { id: "barfi", q: "🎬 *Barfi!* ki kahani kis pahadi sheher mein hai? 🚂", a: ["Shimla", "Darjeeling", "Mussoorie", "Ooty"], ok: 1 },
+];
+const QUIZ_REWARD = [10, 7, 5];
+const REWARD_HOURS = 48;
+const LETTERS = "ABCD";
+const NEW_CALLER_MENU = ["Prices and today's slots", "Book seats", "Talk to a person"];
+const ANSWER_HINT = "*A, B, C* ya *D* bhejo 👆\nSeedha baat karni hai? Bas apna sawal likh do 🙂";
+
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+// Unused reward that hasn't expired, or the one already used on this booking (so changing the hold keeps it).
+function activeReward(c, bookingId) {
+  const r = c?.reward;
+  if (!r) return null;
+  if (r.usedOn) return r.usedOn === bookingId ? r : null;
+  return Date.now() < r.expiresAt ? r : null;
+}
+function askMovieQuestion(c) {
+  const q = MOVIE_QUIZ.find((x) => x.id === c.mquiz.ids[c.mquiz.step]);
+  c.mquiz.order = shuffle([0, 1, 2, 3]); // options in a new order for every customer
+  return `${q.q}\n\n${c.mquiz.order.map((k, i) => `*${LETTERS[i]})* ${q.a[k]}`).join("\n")}`;
+}
+// "B", "b)", "2" or the option's own text -> 0..3; anything else is not an answer.
+function movieAnswer(c, text) {
+  const m = /^\s*\(?\s*([a-d1-4])\s*[.)]?\s*$/i.exec(text);
+  if (m) return /\d/.test(m[1]) ? Number(m[1]) - 1 : LETTERS.indexOf(m[1].toUpperCase());
+  const q = MOVIE_QUIZ.find((x) => x.id === c.mquiz.ids[c.mquiz.step]);
+  const i = c.mquiz.order.findIndex((k) => q.a[k].toLowerCase() === text.trim().toLowerCase());
+  return i >= 0 ? i : null;
+}
+function startMovieQuiz(c) {
+  c.mquiz = { ids: shuffle(MOVIE_QUIZ.map((x) => x.id)).slice(0, 3), step: 0, startedAt: Date.now() };
+  c.movieQuiz = "playing";
+  return askMovieQuestion(c);
+}
+function movieQuizStep(c, pick) {
+  const q = MOVIE_QUIZ.find((x) => x.id === c.mquiz.ids[c.mquiz.step]);
+  const right = c.mquiz.order[pick] === q.ok;
+  const answer = q.a[q.ok];
+  if (right) {
+    const percent = QUIZ_REWARD[c.mquiz.step];
+    const code = `RUSH${percent}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    c.reward = { percent, code, wonAt: Date.now(), expiresAt: Date.now() + REWARD_HOURS * 3600e3, try: c.mquiz.step + 1, usedOn: null };
+    c.movieQuiz = "won";
+    c.mquiz = null;
+    S.logEvent("quiz_won", `${c.name || c.phone} won ${percent}% off in the movie quiz (try ${c.reward.try}, ${code})`, c.phone);
+    return {
+      text:
+        `🎉 *Sahi jawab!* ${answer} ✅\n\n` +
+        `🏆 *Achievement unlocked: ${percent}% OFF*\nCode: *${code}* · ${REWARD_HOURS} ghante valid\n` +
+        `Seats hold karte hi discount apne aap lag jayega. (Group discount ke saath nahi judta: jo bada hai, woh milega.)`,
+      options: [`Book seats with my ${percent}% off`, "Prices and today's slots", "Talk to a person"],
+      sticker: "sticker/quiz.webp",
+    };
+  }
+  c.mquiz.step += 1;
+  if (c.mquiz.step < QUIZ_REWARD.length) {
+    const left = QUIZ_REWARD.length - c.mquiz.step;
+    return {
+      text:
+        `❌ Arre! Sahi jawab tha *${answer}* 😅\n\n` +
+        `Koi na, ${left === 1 ? "last mauka" : "ek aur mauka"} 💪 Ab *${QUIZ_REWARD[c.mquiz.step]}% OFF* ke liye:\n\n` +
+        `${askMovieQuestion(c)}\n\n${ANSWER_HINT}`,
+    };
+  }
+  c.mquiz = null;
+  c.movieQuiz = "lost";
+  S.logEvent("quiz_lost", `${c.name || c.phone} missed all 3 movie questions`, c.phone);
+  return {
+    text: `❌ Sahi tha *${answer}*. Teeno miss 😅 Koi baat nahi, movies mein nahi toh river pe hero banoge 🌊\n\nAb batao, kaise help karun?`,
+    options: NEW_CALLER_MENU,
+  };
+}
+
 export function handleIncoming(args) {
   const prev = queues.get(args.phone) || Promise.resolve();
   const next = prev.then(() => processMessage(args), () => processMessage(args));
@@ -460,6 +574,22 @@ async function processMessage({ phone, channel, text, name }) {
   if (!pick) c.lang = detectLanguage(text) || c.lang || null;
   S.addMessage(phone, channel, "customer", text);
   S.logEvent("message", `${c.name || phone}: ${text.slice(0, 120)}`, phone);
+
+  // Missed-call movie quiz: A-D answers it. Any other message ends it and goes to the normal chat.
+  if (c.mquiz) {
+    const ans = movieAnswer(c, text);
+    if (ans != null) {
+      const r = movieQuizStep(c, ans);
+      c.lastOptions = r.options || null;
+      const reply = [r.text, r.options ? optionsText(r.options, true) : ""].filter(Boolean).join("\n\n");
+      sendToCustomer(phone, reply, "bot", { sticker: r.sticker });
+      S.save();
+      return { reply, image: null, sticker: r.sticker || null };
+    }
+    c.mquiz = null;
+    c.movieQuiz = "skipped";
+    S.logEvent("quiz_skipped", `${c.name || phone} skipped the movie quiz and asked something`, phone);
+  }
 
   // Quiz: "quiz" starts it; while it runs, a number answers the current question. Anything else leaves it.
   const quizStart = /^\s*(quiz|game|khel|play)\b/i.test(text);
@@ -538,7 +668,7 @@ async function processMessage({ phone, channel, text, name }) {
     const a = A[out.booking_request.activity];
     if (r.booking) {
       notes.push(
-        `✅ *Seats held* (${r.booking.id}): ${a.name}, ${fmtSlot(r.booking.slot)}, ${r.booking.people} ${r.booking.people === 1 ? "person" : "people"}, total ${rupees(r.booking.total)}${r.booking.discount ? ` (after ${rupees(r.booking.discount)} group discount)` : ""}.\n` +
+        `✅ *Seats held* (${r.booking.id}): ${a.name}, ${fmtSlot(r.booking.slot)}, ${r.booking.people} ${r.booking.people === 1 ? "person" : "people"}, total ${rupees(r.booking.total)}${r.booking.discount ? ` (after ${rupees(r.booking.discount)} ${/^quiz/.test(r.booking.discountLabel || "") ? "quiz reward 🏆" : "group discount"})` : ""}.\n` +
           `Our team will confirm within 30 min and send a payment link (20% advance).` +
           (r.guardian ? `\n⚠️ Under-18 jumpers need a parent/guardian present to sign the consent form.` : ""),
       );
@@ -634,8 +764,14 @@ export function missedCall(rawPhone, channel = null) {
   const bookings = db.bookings.filter((b) => b.phone === phone && ACTIVE.includes(b.status));
   // Same numbered menu as the rest of the chat: a bare "1", "2" or "3" reply is understood.
   const first = c.name?.split(" ")[0];
-  let intro, options, image = null;
-  if (bookings.length) {
+  let intro, options, image = null, quiz = null;
+  if (!bookings.length && !c.registered && !c.movieQuiz) {
+    quiz = startMovieQuiz(c);
+    intro =
+      `Hi 👋 ${op.name}, Rishikesh here. Sorry we missed your call, our guides were busy saving paddles from the Ganga 🛶😄\n\n` +
+      `Tab tak ek *movie challenge*! 🎬 Sahi jawab = *10% OFF* 🎁 (3 mauke)`;
+    image = "gif/welcome.mp4";
+  } else if (bookings.length) {
     const b = bookings[0];
     intro =
       `Hi ${first || "there"} 👋 ${op.name} here. Sorry we missed your call, we were out on the rapids 🌊😄\n\n` +
@@ -649,15 +785,15 @@ export function missedCall(rawPhone, channel = null) {
       `Hi 👋 ${op.name}, Rishikesh here. Sorry we missed your call, our guides were busy saving paddles from the Ganga 🛶😄\n` +
       `I'm the AI assistant and can help you right now.\n\n` +
       `🌊 Rafting from ₹700 · 🪂 Bungee ₹4,200`;
-    options = ["Prices and today's slots", "Book seats", "Talk to a person"];
+    options = NEW_CALLER_MENU;
     image = "gif/welcome.mp4";
   }
-  c.lastOptions = options;
-  const text = `${intro}\n\n${optionsText(options, false)}\n\nOr just type your question 🙂`;
+  c.lastOptions = quiz ? null : options;
+  const text = quiz ? `${intro}\n\n${quiz}\n\n${ANSWER_HINT}` : `${intro}\n\n${optionsText(options, false)}\n\nOr just type your question 🙂`;
   if (channel) c.channel = channel;
   c.channel ??= "web";
   sendToCustomer(phone, text, "bot", { image });
-  S.logEvent("missed_call", `Missed ${c.channel === "whatsapp" ? "WhatsApp " : ""}call from ${c.name || phone} (${bookings.length ? "has booking" : c.registered ? "registered" : "new"}): auto-replied`, phone);
+  S.logEvent("missed_call", `Missed ${c.channel === "whatsapp" ? "WhatsApp " : ""}call from ${c.name || phone} (${bookings.length ? "has booking" : c.registered ? "registered" : "new"}): ${quiz ? "sent the movie quiz" : "auto-replied"}`, phone);
   S.save();
   return { call, text };
 }
