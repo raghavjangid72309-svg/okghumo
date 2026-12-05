@@ -3,28 +3,58 @@
   "name": "Ganga Rapids Adventures",
   "city": "Rishikesh",
   "day": "Saturday",
-  "staff": ["Owner (Vikram)", "Desk (Priya)", "Safety lead (Arjun)"],
+  "staff": [
+    "Owner (Vikram)",
+    "Desk (Priya)",
+    "Safety lead (Arjun)"
+  ],
   "activities": {
     "raft12": {
       "name": "Rafting 12 km (Shivpuri to Rishikesh)",
       "price": 700,
       "minAge": 14,
-      "slots": ["08:00", "10:30", "13:00", "15:30"],
-      "capacity": 16
+      "slots": [
+        "08:00",
+        "10:30",
+        "13:00",
+        "15:30"
+      ],
+      "capacity": 16,
+      "groupDiscount": {
+        "minPeople": 10,
+        "percent": 10
+      }
     },
     "raft16": {
       "name": "Rafting 16 km (Brahmpuri to Rishikesh)",
       "price": 1100,
       "minAge": 14,
-      "slots": ["08:00", "10:30", "13:00", "15:30"],
-      "capacity": 16
+      "slots": [
+        "08:00",
+        "10:30",
+        "13:00",
+        "15:30"
+      ],
+      "capacity": 16,
+      "groupDiscount": {
+        "minPeople": 10,
+        "percent": 10
+      }
     },
     "raft24": {
       "name": "Rafting 24 km (Marine Drive to Rishikesh)",
       "price": 1700,
       "minAge": 18,
-      "slots": ["08:00", "10:30", "13:00"],
-      "capacity": 16
+      "slots": [
+        "08:00",
+        "10:30",
+        "13:00"
+      ],
+      "capacity": 16,
+      "groupDiscount": {
+        "minPeople": 10,
+        "percent": 10
+      }
     },
     "bungee83": {
       "name": "Bungee jump 83 m",
@@ -33,7 +63,16 @@
       "guardianUnder": 18,
       "minWeightKg": 40,
       "maxWeightKg": 110,
-      "slots": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"],
+      "slots": [
+        "09:00",
+        "10:00",
+        "11:00",
+        "12:00",
+        "13:00",
+        "14:00",
+        "15:00",
+        "16:00"
+      ],
       "capacity": 10
     }
   }

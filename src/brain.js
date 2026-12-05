@@ -168,7 +168,11 @@ function placeHold(phone, req) {
     S.logEvent("refused", `${A[req.activity]?.name || req.activity} ${req.slot} × ${req.people}: ${[...chk.problems, ...chk.missing].join("; ")}`, phone);
     return { ...chk, booking: null };
   }
-  const total = chk.activity.price * chk.people;
+  // Price is worked out here, never by the AI: base price × people, minus the group discount if the group qualifies.
+  const gd = chk.activity.groupDiscount;
+  const gross = chk.activity.price * chk.people;
+  const discount = gd && chk.people >= gd.minPeople ? Math.round((gross * gd.percent) / 100) : 0;
+  const total = gross - discount;
   let booking;
   if (existing) {
     existing.history.push({ at: Date.now(), from: `${existing.activity} ${existing.slot} × ${existing.people} (${existing.status})` });
@@ -180,6 +184,7 @@ function placeHold(phone, req) {
       weights: req.weights_kg || [],
       status: "hold",
       total,
+      discount,
       guardianNeeded: chk.guardian,
       updatedAt: Date.now(),
     });
@@ -196,6 +201,7 @@ function placeHold(phone, req) {
       weights: req.weights_kg || [],
       status: "hold",
       total,
+      discount,
       guardianNeeded: chk.guardian,
       source: "AI assistant",
       createdAt: Date.now(),
@@ -207,13 +213,27 @@ function placeHold(phone, req) {
   return { ...chk, booking };
 }
 
+// Drop whole sentences that mention a discount (English, Hinglish, Hindi).
+const DISCOUNT_WORDS = /discount|% ?off|\boff\b.{0,10}group|chh?oot|छूट/i;
+function dropDiscountTalk(text) {
+  return text
+    .split("\n")
+    .map((line) => {
+      if (!DISCOUNT_WORDS.test(line)) return line;
+      return line.split(/(?<=[.!?।])\s+/).filter((sentence) => !DISCOUNT_WORDS.test(sentence)).join(" ").trim();
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 // ---------- prompt ----------
 function availabilityText() {
   const av = S.availability();
   return Object.entries(A)
     .map(([id, a]) => {
       const rows = av[id].map((s) => `${fmtSlot(s.slot)} [slot "${s.slot}"]: ${s.cancelled ? "CANCELLED" : `${s.left} of ${s.capacity} seats left`}`);
-      return `- ${a.name} (id "${id}", ${rupees(a.price)}/person, min age ${a.minAge}${a.maxWeightKg ? `, weight ${a.minWeightKg}-${a.maxWeightKg} kg` : ""}):\n    ${rows.join("\n    ")}`;
+      return `- ${a.name} (id "${id}", ${rupees(a.price)}/person${a.groupDiscount ? `, ${a.groupDiscount.percent}% off for groups of ${a.groupDiscount.minPeople}+` : ""}, min age ${a.minAge}${a.maxWeightKg ? `, weight ${a.minWeightKg}-${a.maxWeightKg} kg` : ""}):\n    ${rows.join("\n    ")}`;
     })
     .join("\n");
 }
@@ -267,7 +287,7 @@ WhatsApp formatting only (*bold*, _italic_, "-" lists). No headings or tables.
 HARD RULES
 1. Facts about the business come ONLY from BUSINESS INFO, FAQ and LIVE AVAILABILITY below. Never invent prices, slots, seats, offers or policies.
 2. You can never confirm a booking. When the customer wants to book or change a booking, fill "booking_request".
-   The booking system checks seats, age and weight and will add the result to your reply. So in "reply" do NOT say it is booked, held, available or refused: just say you're checking / noting it.
+   The booking system checks seats, age and weight and will add the result to your reply. So in "reply" do NOT say it is booked, held, available or refused, and do NOT predict the result (no seat counts, rafts, totals or discounts for this request): just say you're checking it. The system adds the exact result and total, including any group discount.
    Ask for anything missing first: activity, slot, number of people, age of EVERY person, and weight of every person for bungee.
    For a changed group size (e.g. 6 becomes 9), send booking_request again with the new total and all ages.
    To move or change an existing booking (including a cancelled-slot reschedule), set replaces_existing = true.
@@ -423,7 +443,7 @@ async function processMessage({ phone, channel, text, name }) {
     const a = A[out.booking_request.activity];
     if (r.booking) {
       notes.push(
-        `✅ *Seats held* (${r.booking.id}): ${a.name}, ${fmtSlot(r.booking.slot)}, ${r.booking.people} ${r.booking.people === 1 ? "person" : "people"}, total ${rupees(r.booking.total)}.\n` +
+        `✅ *Seats held* (${r.booking.id}): ${a.name}, ${fmtSlot(r.booking.slot)}, ${r.booking.people} ${r.booking.people === 1 ? "person" : "people"}, total ${rupees(r.booking.total)}${r.booking.discount ? ` (after ${rupees(r.booking.discount)} group discount)` : ""}.\n` +
           `Our team will confirm within 30 min and send a payment link (20% advance).` +
           (r.guardian ? `\n⚠️ Under-18 jumpers need a parent/guardian present to sign the consent form.` : ""),
       );
@@ -481,7 +501,9 @@ async function processMessage({ phone, channel, text, name }) {
     .filter((line) => !/^\s*(✅|❌|📝|🎫)/.test(line))
     .join("\n")
     .trim();
-  const reply = [aiText, ...notes].filter(Boolean).join("\n\n");
+  // While a booking is being checked, the AI may not talk about discounts: the code adds the real total.
+  const cleanText = out.booking_request ? dropDiscountTalk(aiText) : aiText;
+  const reply = [cleanText, ...notes].filter(Boolean).join("\n\n");
   sendToCustomer(phone, reply);
   S.save();
   return { reply };
