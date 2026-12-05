@@ -3,7 +3,7 @@
 import { spawn } from "node:child_process";
 
 const PORT = process.env.PORT || 3000;
-const env = { ...process.env, PORT, API_URL: `http://127.0.0.1:${PORT}`, QR_PORT: process.env.QR_PORT || "3001" };
+const env = { ...process.env, PORT, API_URL: `http://127.0.0.1:${PORT}`, QR_PORT: process.env.QR_PORT || "3001", QR_HOST: "127.0.0.1" }; // QR page stays private; /whatsapp-qr shows it
 
 function run(name, file, delay = 0) {
   setTimeout(() => {

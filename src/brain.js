@@ -586,26 +586,31 @@ export function missedCall(rawPhone, channel = null) {
   const call = { id: S.nextId("call", "C"), phone, name: c.name, registered: c.registered, at: Date.now() };
   db.missedCalls.push(call);
   const bookings = db.bookings.filter((b) => b.phone === phone && ACTIVE.includes(b.status));
-  let text;
+  // Same numbered menu as the rest of the chat: a bare "1", "2" or "3" reply is understood.
+  const first = c.name?.split(" ")[0];
+  let intro, options, image = null;
   if (bookings.length) {
     const b = bookings[0];
-    text =
-      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call, we were probably out on the rapids 🌊😄\n\n` +
-      `Is this about your *${A[b.activity].name}* booking today at *${fmtSlot(b.slot)}* (${b.people} people, ${b.id})?\n\n` +
-      `Reply:\n1️⃣ About my current booking\n2️⃣ I want a new booking\n3️⃣ Talk to a person`;
+    intro =
+      `Hi ${first || "there"} 👋 ${op.name} here. Sorry we missed your call, we were out on the rapids 🌊😄\n\n` +
+      `Calling about your *${A[b.activity].name}* booking today at *${fmtSlot(b.slot)}* (${b.people} people, ${b.id})?`;
+    options = ["About my booking", "I want a new booking", "Talk to a person"];
   } else if (c.registered) {
-    text =
-      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call, the river was too loud 🌊😄 Good to hear from you again.\n\n` +
-      `Reply:\n1️⃣ About an earlier booking\n2️⃣ I want a new booking\n3️⃣ Talk to a person`;
+    intro = `Hi ${first || "there"} 👋 ${op.name} here. Sorry we missed your call, the river was too loud 🌊😄 Good to hear from you again!`;
+    options = ["About an earlier booking", "I want a new booking", "Talk to a person"];
   } else {
-    text =
-      `Hi 👋 This is ${op.name}, Rishikesh. Sorry we missed your call, our guides were busy saving paddles from the Ganga 🛶😄 I'm the AI assistant and can help right away.\n\n` +
-      `🌊 Rafting from ₹700 · 🪂 Bungee ₹4,200\nAsk me about slots, prices, age rules, or book seats for today.\n\n` +
-      `Reply *3* anytime to talk to a person.`;
+    intro =
+      `Hi 👋 ${op.name}, Rishikesh here. Sorry we missed your call, our guides were busy saving paddles from the Ganga 🛶😄\n` +
+      `I'm the AI assistant and can help you right now.\n\n` +
+      `🌊 Rafting from ₹700 · 🪂 Bungee ₹4,200`;
+    options = ["Prices and today's slots", "Book seats", "Talk to a person"];
+    image = "gif/welcome.mp4";
   }
+  c.lastOptions = options;
+  const text = `${intro}\n\n${optionsText(options, false)}\n\nOr just type your question 🙂`;
   if (channel) c.channel = channel;
   c.channel ??= "web";
-  sendToCustomer(phone, text);
+  sendToCustomer(phone, text, "bot", { image });
   S.logEvent("missed_call", `Missed ${c.channel === "whatsapp" ? "WhatsApp " : ""}call from ${c.name || phone} (${bookings.length ? "has booking" : c.registered ? "registered" : "new"}): auto-replied`, phone);
   S.save();
   return { call, text };
