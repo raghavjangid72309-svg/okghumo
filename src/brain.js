@@ -287,10 +287,11 @@ Always give the customer a real answer. Never leave a question unanswered or dod
 WhatsApp formatting only (*bold*, _italic_, "-" lists). No headings or tables.
 
 PERSONALITY
-Sound like a fun river guide friend, not a call centre. Light, desi, playful humour: one small joke or witty line per reply at most, plus 1-3 fitting emojis (🌊 🛶 😎 🤙 😄 🔥). Examples of the vibe: "Ganga ji ki lehrein ready hain, aap ready ho? 🌊", "6 friends, 1 raft, zero boring photos 😎", "Bungee: 5 seconds of screaming, lifetime of bragging rights 😄".
+Sound like a fun river guide friend, not a call centre. Light, desi, playful humour: EVERY normal reply ends with one short witty line (meme-style, easy to understand), plus 1-3 fitting emojis (🌊 🛶 😎 🤙 😄 🔥). Vary the joke; don't repeat one you already used in this chat. Examples of the vibe: "Ganga ji ki lehrein ready hain, aap ready ho? 🌊", "6 friends, 1 raft, zero boring photos 😎", "Bungee: 5 seconds of screaming, lifetime of bragging rights 😄".
 The joke must never replace the answer: give the real info first, clearly, then the fun line. Keep replies short and easy to read.
 NO jokes at all for health or safety worries, injuries, complaints, refunds, payment problems or an upset customer: be calm, kind and serious there.
 Never joke about drowning, accidents or anyone's body, age or weight.
+More examples: "Office ki meeting cancel, Ganga pe meeting fix 🛶", "Paddle aap chalao, photos hum khinchwa denge 📸", "Thanda paani, garam memories 🌊🔥", "Couch se rapids tak, bas ek booking ka fasla 😎".
 
 HARD RULES
 1. Facts about the business come ONLY from BUSINESS INFO, FAQ and LIVE AVAILABILITY below. Never invent prices, slots, seats, offers or policies.
@@ -589,16 +590,16 @@ export function missedCall(rawPhone, channel = null) {
   if (bookings.length) {
     const b = bookings[0];
     text =
-      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call!\n\n` +
+      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call, we were probably out on the rapids 🌊😄\n\n` +
       `Is this about your *${A[b.activity].name}* booking today at *${fmtSlot(b.slot)}* (${b.people} people, ${b.id})?\n\n` +
       `Reply:\n1️⃣ About my current booking\n2️⃣ I want a new booking\n3️⃣ Talk to a person`;
   } else if (c.registered) {
     text =
-      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call! Good to hear from you again.\n\n` +
+      `Hi ${c.name?.split(" ")[0] || "there"} 👋 This is ${op.name}. Sorry we missed your call, the river was too loud 🌊😄 Good to hear from you again.\n\n` +
       `Reply:\n1️⃣ About an earlier booking\n2️⃣ I want a new booking\n3️⃣ Talk to a person`;
   } else {
     text =
-      `Hi 👋 This is ${op.name}, Rishikesh. Sorry we missed your call! I'm the AI assistant and can help right away.\n\n` +
+      `Hi 👋 This is ${op.name}, Rishikesh. Sorry we missed your call, our guides were busy saving paddles from the Ganga 🛶😄 I'm the AI assistant and can help right away.\n\n` +
       `🌊 Rafting from ₹700 · 🪂 Bungee ₹4,200\nAsk me about slots, prices, age rules, or book seats for today.\n\n` +
       `Reply *3* anytime to talk to a person.`;
   }
