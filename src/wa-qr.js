@@ -9,6 +9,8 @@ import pino from "pino";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const IMG_DIR = fileURLToPath(new URL("../public/img/", import.meta.url));
+const PUBLIC_DIR = fileURLToPath(new URL("../public/", import.meta.url));
+const readSafe = (dir, p) => { if (!p || p.includes("..")) return null; try { return readFileSync(dir + p); } catch { return null; } };
 // Replies come from the main server's brain (same memory, tickets and booking rules as the website).
 // [::1] (not "localhost"): other tools (e.g. Docker/Colima port forwards) can grab 127.0.0.1:3000.
 const API = process.env.API_URL || `http://[::1]:${process.env.PORT || 3000}`;
@@ -191,6 +193,11 @@ async function deliverOutbox() {
         sent = await currentSock.sendMessage(jid, { text: item.text });
       }
       if (sent?.key?.id) sentByBot.add(sent.key.id);
+      // Extras after the text: a sticker and/or a voice note.
+      const sticker = readSafe(IMG_DIR, item.sticker);
+      if (sticker) { const s = await currentSock.sendMessage(jid, { sticker }); if (s?.key?.id) sentByBot.add(s.key.id); }
+      const voice = readSafe(PUBLIC_DIR, item.voice);
+      if (voice) { const v = await currentSock.sendMessage(jid, { audio: voice, ptt: true, mimetype: "audio/ogg; codecs=opus" }); if (v?.key?.id) sentByBot.add(v.key.id); }
       console.log(`🤖 -> ${item.phone}: ${item.text.slice(0, 80)}${item.text.length > 80 ? "…" : ""}`);
     }
   } catch (err) {

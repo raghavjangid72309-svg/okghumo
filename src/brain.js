@@ -34,8 +34,10 @@ export function sendToCustomer(phone, text, from = "bot", extra = {}) {
   const channel = demoNumber ? "web" : c.channel || "web";
   const msg = S.addMessage(phone, channel, from, text);
   if (extra.image) msg.image = extra.image;
+  if (extra.sticker) msg.sticker = extra.sticker; // public/img/sticker/*.webp, sent after the text
+  if (extra.voice) msg.voice = extra.voice; // public/audio/*.ogg, sent as a voice note after the text
   if (channel === "whatsapp") {
-    S.getDb().outbox.push({ id: S.nextId("out", "O"), phone, text, image: extra.image || null, channel, at: Date.now() });
+    S.getDb().outbox.push({ id: S.nextId("out", "O"), phone, text, image: extra.image || null, sticker: extra.sticker || null, voice: extra.voice || null, channel, at: Date.now() });
   } else if (channel === "meta") {
     import("./whatsapp.js").then((w) => w.sendText(phone, text)).catch((e) => console.error("Meta send failed:", e.message));
   }
@@ -401,6 +403,37 @@ function optionsText(options, hinglish) {
   return [head, ...options.map((o, i) => `*${i + 1}* · ${o}`)].join("\n");
 }
 
+// ---------- "Which adventure are you?" quiz (fixed questions, code only, no AI) ----------
+const QUIZ = [
+  { q: "🎯 *Q1/3* Weekend pe aapka mood?", a: ["Chill + chai ☕", "Thoda thrill, thodi selfie 🤳", "Full adrenaline, no brakes 🔥"] },
+  { q: "🎯 *Q2/3* Thanda Ganga ka paani face pe aaye toh?", a: ["\"Mummyyy!\" 😱", "Haste haste paddle 😄", "\"Aur daalo!\" 🌊"] },
+  { q: "🎯 *Q3/3* Group trip mein aap kaun ho?", a: ["Sabke bags sambhalne wala 🎒", "Official photographer 📸", "Sabse pehle jump karne wala 🦘"] },
+];
+const QUIZ_RESULT = [
+  { title: "🛶 *The Chill Paddler*", act: "raft12", why: "Rapids mazedaar, darr zero. Perfect first ride." },
+  { title: "🌊 *The Rapid Rider*", act: "raft16", why: "Sahi thrill, sahi selfies. Group ka favourite." },
+  { title: "🪂 *The Sky Jumper*", act: "bungee83", why: "83 metre ki chhalaang. 5 second ki cheekh, lifetime ki story 😄" },
+];
+function quizStep(c, answer) {
+  if (answer == null) c.quiz = { step: 0, score: 0 };
+  else {
+    c.quiz.score += answer - 1; // 0 = calm, 1 = middle, 2 = wild
+    c.quiz.step += 1;
+  }
+  if (c.quiz.step < QUIZ.length) {
+    const { q, a } = QUIZ[c.quiz.step];
+    return { text: (answer == null ? "Chalo dekhte hain aap kaunse adventure wale ho! 😎\n\n" : "") + q, options: a };
+  }
+  const r = QUIZ_RESULT[Math.min(2, Math.round(c.quiz.score / QUIZ.length))];
+  c.quiz = null;
+  const a = A[r.act];
+  return {
+    text: `Result aa gaya! Aap ho... ${r.title} 🎉\n\n${r.why}\nAapke liye: *${a.name}*, ${rupees(a.price)} per person.`,
+    options: [`Book ${a.name}`, "Prices and today's slots", "Talk to a person"],
+    sticker: "sticker/quiz.webp",
+  };
+}
+
 export function handleIncoming(args) {
   const prev = queues.get(args.phone) || Promise.resolve();
   const next = prev.then(() => processMessage(args), () => processMessage(args));
@@ -427,6 +460,18 @@ async function processMessage({ phone, channel, text, name }) {
   if (!pick) c.lang = detectLanguage(text) || c.lang || null;
   S.addMessage(phone, channel, "customer", text);
   S.logEvent("message", `${c.name || phone}: ${text.slice(0, 120)}`, phone);
+
+  // Quiz: "quiz" starts it; while it runs, a number answers the current question. Anything else leaves it.
+  const quizStart = /^\s*(quiz|game|khel|play)\b/i.test(text);
+  if (!quizStart && c.quiz && !picked) c.quiz = null;
+  if (quizStart || (c.quiz && picked)) {
+    const r = quizStep(c, quizStart ? null : Number(pick[1]));
+    c.lastOptions = r.options;
+    const reply = [r.text, optionsText(r.options, true)].join("\n\n");
+    sendToCustomer(phone, reply, "bot", { sticker: r.sticker });
+    S.save();
+    return { reply, image: null, sticker: r.sticker || null };
+  }
 
   let out;
   try {
@@ -480,7 +525,7 @@ async function processMessage({ phone, channel, text, name }) {
     if (!out.ticket?.urgent) out.ticket = null; // the hold itself is on the operator screen
     const hold = S.getDb().bookings.filter((b) => b.phone === phone && b.status === "hold").at(-1);
     if (hold) notes.push(`👍 *${hold.id}* is with our team. They confirm within 30 min and send the payment link (20% advance).`);
-    if (hold) card = { image: "gif/confirm.mp4" };
+    if (hold) card = { image: "gif/confirm.mp4", sticker: "sticker/confirm.webp" };
     // The AI tends to say "confirmed" here; only the team confirms, so use a fixed line.
     if (hold) out.reply = (c.lang || "English") !== "English"
       ? "Done! 🙌 Aapki request team ke paas pahunch gayi. Tab tak apna best rafting pose practice karo 😎"
@@ -568,14 +613,15 @@ async function processMessage({ phone, channel, text, name }) {
   // No playful GIFs on serious topics either: keep only a plain photo.
   if (out.ticket) card = card && !/\.mp4$/.test(card.image) ? { image: card.image } : null;
   // First hello gets the operator's photo card, like a business welcome message.
-  if (!card && firstChat && !out.ticket) card = { image: "gif/welcome.mp4" };
+  if (!card && firstChat && !out.ticket) card = { image: "gif/welcome.mp4", voice: "audio/welcome.ogg", hint: true };
   const hinglish = (c.lang || "English") !== "English";
   const tail = card?.options ? [optionsText(card.options, hinglish)] : [];
   if (card?.options) c.lastOptions = card.options;
-  const reply = [cleanText, ...notes, ...tail].filter(Boolean).join("\n\n");
-  sendToCustomer(phone, reply, "bot", { image: card?.image });
+  const hint = card?.hint ? ["🎯 Bored? Send *quiz*: 3 sawaal, aur pata chalega aapka adventure kaunsa hai 😄"] : [];
+  const reply = [cleanText, ...notes, ...tail, ...hint].filter(Boolean).join("\n\n");
+  sendToCustomer(phone, reply, "bot", { image: card?.image, sticker: card?.sticker, voice: card?.voice });
   S.save();
-  return { reply, image: card?.image || null };
+  return { reply, image: card?.image || null, sticker: card?.sticker || null, voice: card?.voice || null };
 }
 
 // ---------- operator-triggered flows ----------

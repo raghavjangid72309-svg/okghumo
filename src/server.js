@@ -56,7 +56,7 @@ app.get("/api/chat/history", wrap(async (req) => {
     phone,
     known: !!c,
     name: c?.name || null,
-    messages: S.historyFor(phone, 100).map(({ id, from, text, at, image }) => ({ id, from, text, at, image: image || null })),
+    messages: S.historyFor(phone, 100).map(({ id, from, text, at, image, sticker, voice }) => ({ id, from, text, at, image: image || null, sticker: sticker || null, voice: voice || null })),
   };
 }));
 

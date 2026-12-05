@@ -63,6 +63,8 @@
   .msg.team { background: var(--bubble-team); }
   .msg.customer { align-self: flex-end; border-top-right-radius: 3px; background: var(--bubble-out); }
   .msg .who { display: block; font-size: 11px; font-weight: 700; color: var(--warn); margin-bottom: 2px; }
+  .msg .sticker { display: block; width: 120px; height: 120px; margin: 8px 0 2px; }
+  .msg .voice { display: block; width: 100%; max-width: 260px; height: 36px; margin-top: 8px; }
   .msg .card-img { display: block; width: calc(100% + 12px); max-width: 300px; aspect-ratio: 4/3; object-fit: cover; margin: -4px -6px 8px; border-radius: 8px; }
   .msg .time { display: block; text-align: right; font-size: 10.5px; color: #7a8a80; margin-top: 2px; }
   .typing { align-self: flex-start; background: var(--bubble-in); border-radius: 10px; padding: 11px 14px; display: none; gap: 4px; }
@@ -198,7 +200,10 @@
     for (const m of list) {
       const el = document.createElement("div");
       el.className = "msg " + m.from;
-      el.innerHTML = (m.image && /^[\w\/.-]+$/.test(m.image) && !m.image.includes("..") ? (/\.mp4$/.test(m.image) ? `<video class="card-img" src="/img/${m.image}" autoplay loop muted playsinline></video>` : `<img class="card-img" src="/img/${m.image}" alt="">`) : "") + (m.from === "team" ? '<span class="who">Team (human)</span>' : "") + format(m.text) + `<span class="time">${time(m.at)}</span>`;
+      el.innerHTML = (m.image && /^[\w\/.-]+$/.test(m.image) && !m.image.includes("..") ? (/\.mp4$/.test(m.image) ? `<video class="card-img" src="/img/${m.image}" autoplay loop muted playsinline></video>` : `<img class="card-img" src="/img/${m.image}" alt="">`) : "") + (m.from === "team" ? '<span class="who">Team (human)</span>' : "") + format(m.text)
+        + (m.sticker && /^[\w\/.-]+$/.test(m.sticker) && !m.sticker.includes("..") ? `<img class="sticker" src="/img/${m.sticker}" alt="sticker">` : "")
+        + (m.voice && /^[\w\/.-]+$/.test(m.voice) && !m.voice.includes("..") ? `<audio class="voice" controls preload="none" src="/${m.voice}"></audio>` : "")
+        + `<span class="time">${time(m.at)}</span>`;
       messages.insertBefore(el, typing);
     }
     messages.scrollTop = messages.scrollHeight;
