@@ -57,7 +57,7 @@ http
     res.end(`<!DOCTYPE html><html><head><meta http-equiv="refresh" content="3"><title>WhatsApp QR</title></head>
 <body style="font-family:system-ui;text-align:center;padding:24px">${body}<p style="color:#888">Refreshes every 3 seconds</p></body></html>`);
   })
-  .listen(Number(process.env.QR_PORT || 3001), "127.0.0.1", () => console.log(`🌐 Live QR page: http://localhost:${process.env.QR_PORT || 3001}`));
+  .listen(Number(process.env.QR_PORT || 3001), () => console.log(`🌐 Live QR page: http://localhost:${process.env.QR_PORT || 3001}`));
 
 async function start() {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
