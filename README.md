@@ -52,7 +52,7 @@ http://localhost:3001 and scan the QR code with WhatsApp → Linked devices.
 
 `render.yaml` sets up one Render web service that runs the server and the WhatsApp bot together (`npm run cloud`).
 On Render: **New → Blueprint**, pick this repo, fill in `GEMINI_API_KEY`, `OPERATOR_KEY` and `MISSED_CALL_KEY`.
-Then open `https://<your-app>.onrender.com/whatsapp-qr?key=<OPERATOR_KEY>` and scan the QR.
+Then open `https://<your-app>.onrender.com/whatsapp-qr` and scan the QR (it disappears once WhatsApp is linked).
 
 - The service pings itself every 10 minutes so the free plan doesn't sleep.
 - The free plan has no lasting disk: after a redeploy or restart, scan the QR again; the demo data starts fresh from `data/seed.json`.
