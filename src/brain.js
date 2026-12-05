@@ -455,20 +455,23 @@ function quizStep(c, answer) {
 
 // ---------- Missed-call movie quiz: a new caller's first message is a movie question ----------
 // 3 tries, a new question each time: right on try 1 = 10% off, try 2 = 7%, try 3 = 5%. The code gives and applies the reward, never the AI.
-// Text only (no stills, posters or lyrics). Each answer was checked against the film.
+// Text only (no stills, posters or lyrics).
+// Every answer is an adventure sport (or a race), from a film the 18-24 crowd knows. Each answer was checked against the film.
 const MOVIE_QUIZ = [
   { id: "znmd-sky", q: "🎬 *ZNMD* mein Kabir, Arjun aur Imraan ne Spain mein plane se kya kiya tha? 🪂", a: ["Skydiving", "Paragliding", "Hot-air balloon", "Zipline"], ok: 0 },
-  { id: "znmd-laila", q: "🎬 *ZNMD* mein Laila (Katrina) kis cheez ki instructor thi? 🌊", a: ["Surfing", "Scuba diving", "Yoga", "Salsa"], ok: 1 },
-  { id: "znmd-bulls", q: "🎬 *ZNMD* ka last adventure Pamplona mein kya tha? 🐂", a: ["Flamenco class", "Bull run", "Cliff jump", "Car race"], ok: 1 },
+  { id: "znmd-laila", q: "🎬 *ZNMD* mein Laila (Katrina) kis adventure sport ki instructor thi? 🌊", a: ["Surfing", "Scuba diving", "Rock climbing", "Kayaking"], ok: 1 },
+  { id: "znmd-bulls", q: "🎬 *ZNMD* ka last adventure Pamplona mein kya tha? 🐂", a: ["Bull run", "Cliff jump", "Car race", "Hang gliding"], ok: 0 },
   { id: "znmd-not", q: "🎬 *ZNMD* mein teeno dost ne inme se kaunsa adventure *nahi* kiya? 🤔", a: ["Scuba diving", "Skydiving", "Bull run", "Bungee jumping"], ok: 3 },
-  { id: "yjhd-trek", q: "🎬 *YJHD* mein Bunny, Naina aur gang kis trip pe gaye the? 🏔️", a: ["Goa beach party", "Manali trek", "Ladakh bike ride", "Kerala houseboat"], ok: 1 },
-  { id: "dch-goa", q: "🎬 *Dil Chahta Hai* mein Akash, Sameer aur Sid kahan trip pe gaye the? 🚗", a: ["Goa", "Manali", "Ooty", "Jaipur"], ok: 0 },
-  { id: "3i-lake", q: "🎬 *3 Idiots* ka last scene Ladakh ki kis jheel pe hai? 🏞️", a: ["Dal Lake", "Pangong Lake", "Naini Lake", "Chilika Lake"], ok: 1 },
-  { id: "tamasha", q: "🎬 *Tamasha* mein Ved aur Tara pehli baar kahan mile the? 🌅", a: ["Paris", "Corsica", "Prague", "Bali"], ok: 1 },
-  { id: "queen", q: "🎬 *Queen* mein Rani akeli honeymoon pe sabse pehle kis sheher gayi? ✈️", a: ["London", "Paris", "Rome", "Dubai"], ok: 1 },
-  { id: "ddd-cruise", q: "🎬 *Dil Dhadakne Do* mein Mehra family ki trip kis pe thi? 🚢", a: ["Train", "Cruise ship", "Road trip", "Houseboat"], ok: 1 },
-  { id: "bmb", q: "🎬 *Bhaag Milkha Bhaag* mein Milkha Singh ko kya naam mila tha? 🏃", a: ["The Flying Sikh", "Iron Man", "Speed King", "Desert Runner"], ok: 0 },
-  { id: "barfi", q: "🎬 *Barfi!* ki kahani kis pahadi sheher mein hai? 🚂", a: ["Shimla", "Darjeeling", "Mussoorie", "Ooty"], ok: 1 },
+  { id: "yjhd-trek", q: "🎬 *YJHD* mein Naina (Deepika) ki life kis adventure se badal gayi? 🏔️", a: ["River rafting", "Manali ka trek", "Paragliding", "Bike ride to Ladakh"], ok: 1 },
+  { id: "dlkh-race", q: "🎬 *Dum Laga Ke Haisha* (Haridwar wali film) ke climax mein Prem kaunsi race daudta hai? 🏃", a: ["Cycle race", "Biwi ko peeth pe utha ke race", "Boat race", "Marathon"], ok: 1 },
+  { id: "jjws-cycle", q: "🎬 *Jo Jeeta Wohi Sikandar* ki final race kis cheez ki thi? 🏆", a: ["Car race", "Horse race", "Cycle race", "Boat race"], ok: 2 },
+  { id: "dhoom-bikes", q: "🎬 *Dhoom* mein Kabir (John) ki gang chori karke kis pe bhaagti thi? 💨", a: ["Superbikes", "Jet skis", "Speedboats", "Horses"], ok: 0 },
+  { id: "trtp-racer", q: "🎬 *Ta Ra Rum Pum* mein RV (Saif) kya tha? 🏁", a: ["Bike stuntman", "Car racing driver", "Pilot", "Surfer"], ok: 1 },
+  { id: "mitty-board", q: "🎬 *The Secret Life of Walter Mitty* mein Walter Iceland ki pahadi road pe kis pe utarta hai? 🛹", a: ["Mountain bike", "Skateboard", "Snowboard", "Skis"], ok: 1 },
+  { id: "pointbreak-surf", q: "🎬 *Point Break* (1991) mein bank lootne wali gang ka asli shauk kya tha? 🏄", a: ["Surfing", "Car racing", "Boxing", "Rock climbing"], ok: 0 },
+  { id: "freesolo-rope", q: "🎬 *Free Solo* mein Alex Honnold El Capitan pe kaise chadha? 🧗", a: ["Helicopter se", "Bina rope ke", "Seedhi lagake", "Rope aur team ke saath"], ok: 1 },
+  { id: "127h-canyon", q: "🎬 *127 Hours* mein Aron ka haath chattan ke neeche kab phasa? 🪨", a: ["Scuba karte hue", "Canyon mein climbing karte hue", "Skiing karte hue", "Rafting karte hue"], ok: 1 },
+  { id: "mi-halo", q: "🎬 *Mission: Impossible – Fallout* mein Ethan Hunt plane se kaunsa jump maarta hai? ✈️", a: ["Bungee jump", "HALO skydive", "Paraglide", "Zipline"], ok: 1 },
 ];
 const QUIZ_REWARD = [10, 7, 5];
 const REWARD_HOURS = 48;
@@ -498,9 +501,11 @@ function askMovieQuestion(c) {
 }
 // "B", "b)", "2" or the option's own text -> 0..3; anything else is not an answer.
 function movieAnswer(c, text) {
+  if (!c.mquiz.ids.every((id) => MOVIE_QUIZ.some((x) => x.id === id))) return null;
   const m = /^\s*\(?\s*([a-d1-4])\s*[.)]?\s*$/i.exec(text);
   if (m) return /\d/.test(m[1]) ? Number(m[1]) - 1 : LETTERS.indexOf(m[1].toUpperCase());
   const q = MOVIE_QUIZ.find((x) => x.id === c.mquiz.ids[c.mquiz.step]);
+  if (!q) return null; // question no longer in the pool: the quiz just ends
   const i = c.mquiz.order.findIndex((k) => q.a[k].toLowerCase() === text.trim().toLowerCase());
   return i >= 0 ? i : null;
 }
