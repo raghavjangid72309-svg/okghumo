@@ -4,148 +4,180 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ganga Rapids Adventures · Book on WhatsApp (concept)</title>
-<meta name="description" content="Concept demo: an AI WhatsApp desk for an adventure operator that never promises what isn't available.">
+<meta name="description" content="Concept demo: an AI WhatsApp desk for a rafting operator in Rishikesh that never promises what isn't available.">
+<meta name="theme-color" content="#0B2E2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #13231b; --ink-soft: #4a5a51; --paper: #f6f1e7; --paper-deep: #ece4d3;
-    --green: #0f5c3c; --wa: #1fa463; --wa-dark: #178a52; --line: #d8cdb8; --card: #fbf8f1;
+    --river: #0B2E2A;      /* deep Ganga water */
+    --river-2: #12534B;    /* shallower water */
+    --glacier: #A8E0D2;    /* light on the water */
+    --mist: #EDF2EE;       /* morning mist over the ghats */
+    --mist-2: #DDE8E2;
+    --ink: #0B1F1C;
+    --ink-soft: #4B615C;
+    --vest: #F4A228;       /* life-jacket orange */
+    --vest-dark: #C27310;
+    --font: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; }
-  body { font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-  .serif { font-family: ui-serif, Georgia, "Iowan Old Style", serif; }
+  body { font-family: var(--font); font-variation-settings: "opsz" 14; color: var(--ink); background: var(--mist); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   a { color: inherit; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  .concept { background: var(--ink); color: var(--paper); font-size: 13px; text-align: center; padding: 8px 16px; }
-  .concept b { color: #b8e6c9; }
-  header { padding: 20px 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
+  :focus-visible { outline: 3px solid var(--vest); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---------- Hero: the river ---------- */
+  .hero { position: relative; min-height: 100svh; color: var(--mist); background: var(--river); display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+  .hero canvas, .hero .still { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; object-fit: cover; display: block; }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(11,46,42,.78) 0%, rgba(11,46,42,.2) 30%, rgba(11,46,42,.3) 55%, rgba(11,46,42,.95) 100%); }
+  .concept { position: relative; z-index: 3; font-size: 13px; text-align: center; padding: 8px 16px; background: rgba(7,31,28,.8); color: var(--glacier); }
+  header { position: relative; z-index: 3; padding: 20px 0; }
   header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; }
-  .brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--green); display: grid; place-items: center; color: var(--paper); font-weight: 700; }
-  .op-link { font-size: 14px; color: var(--ink-soft); text-decoration: none; border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; }
-  .op-link:hover { background: var(--paper-deep); color: var(--ink); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; font-size: 17px; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 50%; background: var(--vest); color: var(--river); display: grid; place-items: center; font-weight: 800; }
+  .op-link { font-size: 14px; text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(237,242,238,.35); white-space: nowrap; }
+  .op-link:hover { background: rgba(237,242,238,.12); }
 
-  .hero { padding: 32px 0 72px; }
-  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
-  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 6px 12px; background: #e1eedf; color: var(--green); }
-  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wa); box-shadow: 0 0 0 0 rgba(31,164,99,.5); animation: pulse 2s infinite; }
-  .status.off { background: #f3e3d6; color: #8a3f12; }
-  .status.off .dot { background: #c0662a; animation: none; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(31,164,99,.45); } 70% { box-shadow: 0 0 0 8px rgba(31,164,99,0); } 100% { box-shadow: 0 0 0 0 rgba(31,164,99,0); } }
-  @media (prefers-reduced-motion: reduce) { .status .dot { animation: none; } }
-  h1 { font-size: clamp(38px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -.02em; font-weight: 500; margin: 18px 0; }
-  h1 em { font-style: italic; color: var(--green); }
-  .lede { font-size: 18px; color: var(--ink-soft); max-width: 30em; }
-  .cta { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .wa-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--wa); color: #fff; text-decoration: none; font-weight: 650; font-size: 17px; padding: 15px 24px; border-radius: 14px; box-shadow: 0 10px 24px -10px rgba(23,138,82,.7); transition: background .12s, transform .12s; }
-  .wa-btn:hover { background: var(--wa-dark); transform: translateY(-1px); }
+  .hero-body { flex: 1; display: flex; align-items: flex-end; padding-bottom: clamp(36px, 7vh, 72px); position: relative; z-index: 2; pointer-events: none; }
+  .hero-body a, .hero-body .qr-card { pointer-events: auto; }
+  .hero-body .wrap { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; border-radius: 999px; padding: 6px 12px; background: rgba(168,224,210,.16); color: var(--glacier); border: 1px solid rgba(168,224,210,.3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #4BE08F; box-shadow: 0 0 0 0 rgba(75,224,143,.6); animation: pulse 2s infinite; }
+  .status.off { color: #FFD9A8; border-color: rgba(244,162,40,.4); background: rgba(244,162,40,.14); }
+  .status.off .dot { background: var(--vest); animation: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(75,224,143,0); } 100% { box-shadow: 0 0 0 0 rgba(75,224,143,0); } }
+
+  h1 { font-size: clamp(50px, 9vw, 128px); line-height: .9; letter-spacing: -.035em; margin: 20px 0 22px; font-weight: 400; max-width: 11ch; text-wrap: balance; }
+  h1 .ch { display: inline-block; font-variation-settings: "opsz" 96, "wdth" var(--wd, 85), "wght" var(--wt, 380); }
+  h1 .word { display: inline-block; white-space: nowrap; }
+  .lede { font-size: clamp(17px, 1.5vw, 19px); max-width: 34em; color: rgba(237,242,238,.86); }
+  .cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; }
+  .wa-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--vest); color: var(--river); text-decoration: none; font-weight: 750; font-size: 18px; padding: 16px 26px; border-radius: 999px; box-shadow: 0 18px 40px -16px rgba(244,162,40,.8); transition: transform .15s, background .15s; }
+  .wa-btn:hover { background: #FFB547; transform: translateY(-2px); }
   .wa-btn svg { width: 22px; height: 22px; }
-  .wa-btn[aria-disabled="true"] { background: #9db3a6; box-shadow: none; pointer-events: none; }
-  .cta small { color: var(--ink-soft); font-size: 14px; }
+  .wa-btn[aria-disabled="true"] { background: #8FA39D; color: #22332F; box-shadow: none; pointer-events: none; }
+  .cta small { color: rgba(237,242,238,.75); font-size: 14.5px; }
 
-  .qr-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 28px; text-align: center; box-shadow: 0 30px 60px -30px rgba(19,35,27,.35); }
-  .qr-card h2 { font-size: 15px; font-weight: 650; }
-  .qr-card p { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
-  .qr { width: 240px; height: 240px; margin: 18px auto 14px; border-radius: 14px; background: var(--paper); display: grid; place-items: center; overflow: hidden; }
+  .qr-card { background: var(--mist); color: var(--ink); border-radius: 22px; padding: 18px; width: 236px; text-align: center; box-shadow: 0 30px 70px -30px rgba(0,0,0,.6); }
+  .qr-card b { display: block; font-size: 14px; }
+  .qr { width: 200px; height: 200px; margin: 12px auto 10px; border-radius: 12px; background: #fff; display: grid; place-items: center; overflow: hidden; }
   .qr img { width: 100%; height: 100%; display: block; }
-  .qr .off { font-size: 14px; color: var(--ink-soft); padding: 20px; }
-  .qr-msg { font-size: 13.5px; background: #e7f6dd; border-radius: 10px; padding: 8px 12px; display: inline-block; max-width: 100%; }
-  .qr-msg b { font-weight: 600; }
+  .qr .off { font-size: 13px; color: var(--ink-soft); padding: 16px; }
+  .qr-msg { font-size: 12.5px; color: var(--ink-soft); }
+  .qr-msg span { color: var(--ink); font-weight: 600; }
 
-  section { padding: 64px 0; border-top: 1px solid var(--line); }
-  .kicker { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--green); font-weight: 700; }
-  section h2.big { font-size: clamp(28px, 3.4vw, 40px); font-weight: 500; letter-spacing: -.015em; margin: 8px 0 10px; line-height: 1.12; }
-  section .sub { color: var(--ink-soft); max-width: 40em; }
+  /* ---------- Scroll-told chat ---------- */
+  .story { position: relative; height: 430vh; background: var(--mist); }
+  .story-stick { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; }
+  .story .wrap { width: 100%; display: grid; grid-template-columns: minmax(0, 380px) 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .phone { background: #0E1513; border-radius: 42px; padding: 10px; box-shadow: 0 40px 80px -40px rgba(11,46,42,.7); height: min(700px, 84svh); }
+  .screen { background: #E9E1D6; border-radius: 34px; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+  .chat-head { background: var(--river-2); color: #fff; padding: 16px 18px 12px; display: flex; align-items: center; gap: 10px; }
+  .chat-head .av { width: 36px; height: 36px; border-radius: 50%; background: var(--vest); color: var(--river); display: grid; place-items: center; font-weight: 800; flex: none; }
+  .chat-head b { display: block; font-size: 15px; }
+  .chat-head small { font-size: 12px; opacity: .8; }
+  .msgs { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; }
+  .msg { max-width: 86%; padding: 8px 11px 6px; border-radius: 14px; border-top-left-radius: 4px; font-size: 14px; line-height: 1.4; box-shadow: 0 1px 0 rgba(0,0,0,.08); background: #fff; align-self: flex-start; transform-origin: left bottom; flex: none; }
+  .msg.me { align-self: flex-end; background: #D6F5C9; border-top-left-radius: 14px; border-top-right-radius: 4px; transform-origin: right bottom; }
+  .msg.code { background: #FFF1D6; box-shadow: inset 0 0 0 1px #F2D49A; }
+  .msg time { display: block; text-align: right; font-size: 10.5px; color: #75847F; margin-top: 2px; }
+  .msg[hidden], .typing[hidden] { display: none; }
+  .msg.in { animation: pop .38s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.9); } }
+  .typing { align-self: flex-start; background: #fff; border-radius: 14px; padding: 11px 13px; display: flex; gap: 4px; flex: none; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #8FA39D; animation: blink 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 50% { opacity: .25; transform: translateY(-2px); } }
 
-  .tries { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-  .try { display: block; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 16px 18px; text-decoration: none; transition: border-color .12s, background .12s; }
-  .try:hover, .try:focus-visible { border-color: var(--wa); background: #fff; outline: none; }
-  .try .tag { font-size: 12px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .05em; }
-  .try .text { margin-top: 6px; font-size: 15.5px; }
-  .try .go { margin-top: 10px; font-size: 13px; color: var(--wa-dark); font-weight: 650; }
+  .steps h2 { font-size: clamp(34px, 4.4vw, 60px); line-height: .98; letter-spacing: -.03em; font-weight: 400; font-variation-settings: "opsz" 72, "wdth" 88, "wght" 560; margin-bottom: 26px; max-width: 13ch; }
+  .steps ol { list-style: none; padding: 0; display: grid; counter-reset: s; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: 8px; padding: 14px 0; border-top: 1px solid var(--mist-2); color: #93A49F; transition: color .3s; }
+  .steps li::before { content: counter(s); font-weight: 700; font-size: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid currentColor; transition: background .3s, border-color .3s, color .3s; }
+  .steps li b { display: block; font-size: 18px; font-variation-settings: "wght" 650; }
+  .steps li span span { font-size: 15px; }
+  .steps li.on { color: var(--ink); }
+  .steps li.on::before { background: var(--vest); border-color: var(--vest); color: var(--river); }
+  .steps li.on span span { color: var(--ink-soft); }
+  .steps .now { display: none; font-size: 15.5px; color: var(--ink-soft); min-height: 4.6em; }
+  .steps .now b { color: var(--ink); }
 
-  .points { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
-  .point b { display: block; font-size: 16px; margin-bottom: 4px; }
-  .point p { font-size: 14.5px; color: var(--ink-soft); }
-  .point .n { font-size: 13px; color: var(--green); font-weight: 700; margin-bottom: 8px; display: block; }
+  /* ---------- Try it ---------- */
+  .try-sec { background: var(--mist); padding: 110px 0 120px; }
+  .sec-title { font-size: clamp(34px, 4.6vw, 64px); line-height: .98; letter-spacing: -.03em; font-weight: 400; font-variation-settings: "opsz" 72, "wdth" 88, "wght" 560; max-width: 14ch; }
+  .sec-sub { margin-top: 14px; color: var(--ink-soft); max-width: 36em; font-size: 17px; }
+  .tries { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .try { display: flex; flex-direction: column; gap: 10px; text-decoration: none; background: #fff; border-radius: 18px; padding: 18px 20px; border: 1px solid var(--mist-2); transition: transform .15s, box-shadow .15s, border-color .15s; }
+  .try:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -26px rgba(11,46,42,.5); border-color: var(--glacier); }
+  .try .tag { font-size: 13px; font-weight: 700; color: var(--river-2); }
+  .try .text { font-size: 17px; line-height: 1.4; }
+  .try .go { font-size: 14px; font-weight: 650; color: var(--vest-dark); margin-top: auto; }
 
-  .prices { margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .price { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
-  .price .what { font-size: 14px; color: var(--ink-soft); }
-  .price .amt { font-size: 26px; margin-top: 2px; }
-  .price .rule { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+  /* ---------- Prices ---------- */
+  .prices-sec { background: var(--river); color: var(--mist); padding: 110px 0 120px; position: relative; z-index: 2; }
+  .prices-sec .sec-sub { color: rgba(237,242,238,.7); }
+  .rates { margin-top: 44px; border-top: 1px solid rgba(168,224,210,.25); }
+  .rate { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid rgba(168,224,210,.25); }
+  .rate b { font-size: clamp(22px, 2.6vw, 32px); font-variation-settings: "wdth" 88, "wght" 600; letter-spacing: -.01em; }
+  .rate .rule { grid-column: 1; color: rgba(237,242,238,.65); font-size: 15px; }
+  .rate .amt { grid-row: 1 / span 2; grid-column: 2; font-size: clamp(40px, 6vw, 84px); line-height: 1; letter-spacing: -.04em; color: var(--vest); font-variation-settings: "opsz" 96, "wdth" 78, "wght" 700; }
+  .rates-note { margin-top: 18px; font-size: 14.5px; color: rgba(237,242,238,.65); }
 
-  /* ---------- Hero effects: glass pane that shatters, then a photo trail ---------- */
-  .hero { position: relative; overflow: hidden; isolation: isolate; }
-  .hero .wrap { position: relative; z-index: 2; }
-  .hero.shake { animation: shake .22s linear; }
-  @keyframes shake { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
+  footer { background: #071F1C; color: rgba(237,242,238,.7); font-size: 13.5px; padding: 34px 0 44px; position: relative; z-index: 2; }
+  footer .wrap { display: grid; gap: 14px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+  footer a { color: var(--glacier); }
+  .credits { font-size: 12px; color: rgba(237,242,238,.5); }
+  .credits a { color: rgba(237,242,238,.6); }
 
-  .glass { position: absolute; inset: 0; z-index: 6; cursor: pointer; perspective: 1100px; }
-  .glass .pane, .glass .shard { background: linear-gradient(120deg, rgba(255,255,255,.46), rgba(236,246,240,.22) 45%, rgba(255,255,255,.34)); -webkit-backdrop-filter: blur(4px) saturate(1.1); backdrop-filter: blur(4px) saturate(1.1); }
-  .glass .pane { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), inset 0 0 120px rgba(255,255,255,.35); }
-  .glass .sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .glass .sheen::before { content: ""; position: absolute; top: -20%; bottom: -20%; width: 22%; left: -30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); animation: sheen 3.2s ease-in-out .4s infinite; }
-  @keyframes sheen { 0% { left: -30%; } 55%, 100% { left: 120%; } }
-  .glass .hint { position: absolute; left: 50%; top: min(46%, 34vh); transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: rgba(255,255,255,.82); border: 1px solid rgba(15,92,60,.18); box-shadow: 0 16px 40px -18px rgba(19,35,27,.45); color: var(--green); font-weight: 650; font-size: 15px; white-space: nowrap; pointer-events: none; animation: nudge 1.6s ease-in-out infinite; }
-  .glass .hint svg { width: 20px; height: 20px; }
-  @keyframes nudge { 50% { transform: translate(-50%, calc(-50% - 4px)); } }
-  .glass .shard { position: absolute; will-change: transform, opacity; }
-  .glass .shard svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .glass .shard polygon { fill: none; stroke: rgba(255,255,255,.95); stroke-width: 3; stroke-linejoin: round; }
-  .glass .cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .glass .flash { position: absolute; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,255,255,0) 65%); pointer-events: none; }
+  /* ---------- Photo trail in the side margins while scrolling ---------- */
+  .side-trail { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .side-trail img { position: absolute; left: 0; top: 0; width: var(--tw, 150px); aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; box-shadow: 0 24px 50px -24px rgba(11,31,28,.7); will-change: transform, opacity; }
 
-  .trail { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-  .trail img { position: absolute; left: 0; top: 0; width: clamp(150px, 15vw, 220px); aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; box-shadow: 0 26px 50px -22px rgba(19,35,27,.65); will-change: transform, opacity; }
-
-  /* ---------- Pour: each section fills in from the top like water when it comes into view ---------- */
-  .pour { position: relative; }
-  .pour.dry { clip-path: inset(0 0 100% 0); }
-  .pour .front { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
-
-  .credits { font-size: 12px; color: var(--ink-soft); }
-  .credits a { color: var(--ink-soft); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .glass, .trail, .pour .front { display: none; }
-    .pour.dry { clip-path: none; }
-  }
-  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13.5px; color: var(--ink-soft); }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
-
-  @media (max-width: 860px) {
-    .hero .wrap { grid-template-columns: 1fr; gap: 36px; }
-    .points, .prices { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 880px) {
+    .hero-body .wrap { grid-template-columns: 1fr; }
+    .qr-card { display: none; }
+    .story { height: 470vh; }
+    .story .wrap { grid-template-columns: 1fr; gap: 18px; }
+    .steps { order: -1; }
+    .steps h2 { font-size: 30px; margin-bottom: 8px; }
+    .steps ol { display: none; }
+    .steps .now { display: block; }
+    .phone { height: min(540px, 68svh); max-width: 340px; margin: 0 auto; width: 100%; }
   }
   @media (max-width: 520px) {
-    .points, .prices { grid-template-columns: 1fr; }
-    .qr { width: 200px; height: 200px; }
+    .wrap { padding: 0 20px; }
+    .tries { grid-template-columns: 1fr; }
+    .rate { grid-template-columns: 1fr; }
+    .rate .amt { grid-row: auto; grid-column: 1; font-size: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story { height: auto; }
+    .story-stick { position: static; height: auto; padding: 90px 0; }
+    .side-trail { display: none; }
+    .status .dot { animation: none; }
   }
 </style>
 </head>
 <body>
-<div class="concept"><b>Concept demo</b> · Ganga Rapids is a made-up operator. Slots, prices and customers are invented. No real payments.</div>
 
-<header>
-  <div class="wrap">
-    <a class="brand" href="/"><span class="brand-mark">G</span> Ganga Rapids Adventures</a>
-    <a class="op-link" href="/operator.html">Operator screen ↗</a>
-  </div>
-</header>
-
-<main>
-  <div class="hero" id="hero">
-    <div class="trail" id="trail" aria-hidden="true"></div>
-    <div class="glass" id="glass" aria-hidden="true">
-      <div class="pane"></div>
-      <div class="sheen"></div>
-      <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v5l-3 3 4 3-2 4 1 5"/><path d="M12 7l5-3M9 10l-6 1M13 13l7 1M11 17l-6 3"/></svg>Tap to break the glass</div>
+<div class="hero" id="hero">
+  <img class="still" id="still" src="/img/hero.jpg" alt="" onerror="this.onerror=null;this.src='/img/trail/raft-3.jpg'">
+  <div class="concept">Concept demo: Ganga Rapids is a made-up operator. Slots, prices and customers are invented. No real payments.</div>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark">G</span> Ganga Rapids Adventures</a>
+      <a class="op-link" href="/operator.html">Operator screen</a>
     </div>
+  </header>
+  <div class="hero-body">
     <div class="wrap">
       <div>
         <span class="status" id="status"><span class="dot"></span><span id="statusText">Checking WhatsApp…</span></span>
-        <h1 class="serif">Saturday rafting, sorted <em>on WhatsApp.</em></h1>
-        <p class="lede">Ask about slots, prices and age rules, or hold seats for your group. Our AI desk replies in seconds, in English or Hinglish, and only promises what's really free.</p>
+        <h1 id="headline">Rishikesh rapids, booked on WhatsApp.</h1>
+        <p class="lede">Ask about slots, prices and age rules, or hold seats for your group. Our AI desk replies in seconds in English, Hindi or Hinglish, and only promises seats that are really free.</p>
         <div class="cta">
           <a class="wa-btn" id="waBtn" href="#" target="_blank" rel="noopener" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3Z"/></svg>
@@ -154,300 +186,357 @@
           <small>Missed our call? We message you on WhatsApp.</small>
         </div>
       </div>
-
       <div class="qr-card">
-        <h2>On a laptop? Scan with your phone</h2>
-        <p>Opens WhatsApp with your first message ready to send.</p>
+        <b>On a laptop? Scan it</b>
         <div class="qr" id="qr"><span class="off">Loading…</span></div>
-        <div class="qr-msg">Message: <b id="qrText">Hi</b></div>
+        <div class="qr-msg">First message: <span id="qrText">Hi</span></div>
       </div>
     </div>
   </div>
+</div>
 
-  <section class="pour">
+<div class="side-trail" id="sideTrail" aria-hidden="true"></div>
+
+<main>
+  <section class="story" id="story" aria-label="A Saturday enquiry, step by step">
+    <div class="story-stick">
+      <div class="wrap">
+        <div class="phone" aria-hidden="true">
+          <div class="screen">
+            <div class="chat-head"><span class="av">G</span><span><b>Ganga Rapids Adventures</b><small>AI desk, replies in seconds</small></span></div>
+            <div class="msgs" id="msgs"></div>
+          </div>
+        </div>
+        <div class="steps">
+          <h2>One Saturday enquiry, as it happens</h2>
+          <p class="now" id="stepNow"></p>
+          <ol id="stepList"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="try-sec">
     <div class="wrap">
-      <span class="kicker">Try it</span>
-      <h2 class="big serif">Tap a message to send it on WhatsApp</h2>
-      <p class="sub">Each one tests something the desk has to get right on a busy Saturday. On a laptop, tapping one also updates the QR code.</p>
+      <h2 class="sec-title">Send one yourself</h2>
+      <p class="sec-sub">Each message tests something the desk has to get right on a busy Saturday. Tap one to open WhatsApp with it ready to send. On a laptop it also updates the QR code at the top.</p>
       <div class="tries" id="tries"></div>
     </div>
   </section>
 
-  <section class="pour">
+  <section class="prices-sec">
     <div class="wrap">
-      <span class="kicker">How it works</span>
-      <h2 class="big serif">The AI talks. The booking system decides.</h2>
-      <div class="points">
-        <div class="point"><span class="n">01</span><b>Never over-promises</b><p>Seats, age and weight rules are checked by code before anything is held. If a slot is full, you get real alternatives.</p></div>
-        <div class="point"><span class="n">02</span><b>Remembers you</b><p>Your group, ages and booking carry over, so your second chat doesn't start from zero.</p></div>
-        <div class="point"><span class="n">03</span><b>Hands over to a person</b><p>Safety, refunds and complaints become tickets the team picks up on the operator screen.</p></div>
-        <div class="point"><span class="n">04</span><b>Learns with approval</b><p>Questions it can't answer go to the owner. Once approved, the answer is sent to everyone who asked.</p></div>
+      <h2 class="sec-title">Today on the river</h2>
+      <p class="sec-sub">The bot quotes these prices and follows these rules. Seats and limits are checked by code, never guessed.</p>
+      <div class="rates">
+        <div class="rate"><b>Rafting 12 km, Shivpuri</b><span class="amt">₹700</span><span class="rule">Age 14 and up. 8:00, 10:30, 1:00, 3:30</span></div>
+        <div class="rate"><b>Rafting 16 km, Brahmpuri</b><span class="amt">₹1,100</span><span class="rule">Age 14 and up. 8:00, 10:30, 1:00, 3:30</span></div>
+        <div class="rate"><b>Rafting 24 km, Marine Drive</b><span class="amt">₹1,700</span><span class="rule">Age 18 and up. 8:00, 10:30, 1:00</span></div>
+        <div class="rate"><b>Bungee jump, 83 m</b><span class="amt">₹4,200</span><span class="rule">Age 12 and up, 40 to 110 kg. Every hour, 9 to 4</span></div>
       </div>
-    </div>
-  </section>
-
-  <section class="pour">
-    <div class="wrap">
-      <span class="kicker">Today's activities</span>
-      <h2 class="big serif">Prices and rules the bot follows</h2>
-      <div class="prices">
-        <div class="price"><div class="what">Rafting 12 km</div><div class="amt serif">₹700</div><div class="rule">Age 14+ · 8:00, 10:30, 1:00, 3:30</div></div>
-        <div class="price"><div class="what">Rafting 16 km</div><div class="amt serif">₹1,100</div><div class="rule">Age 14+ · 8:00, 10:30, 1:00, 3:30</div></div>
-        <div class="price"><div class="what">Rafting 24 km</div><div class="amt serif">₹1,700</div><div class="rule">Age 18+ · 8:00, 10:30, 1:00</div></div>
-        <div class="price"><div class="what">Bungee 83 m</div><div class="amt serif">₹4,200</div><div class="rule">Age 12+ · 40–110 kg · hourly 9–4</div></div>
-      </div>
+      <p class="rates-note">Groups of 10 or more get 10% off rafting.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Hackathon concept for The Next Bet × Bucketlistt. Made-up operator and data.</span>
-    <span class="credits">Photos from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Rafting_in_rishikesh.jpg">EzhilanG</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:River_Rafting_in_Ganga_Near_Ram_Jhula_Rishikesh_02.jpg">Goutam1962</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Rishikesh_rafting_point.jpg">Goel.tushar042</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Bungee_jumping_outside_Macau_Tower.jpg">Ellanor</a> (public domain), <a href="https://commons.wikimedia.org/wiki/File:Campfire_and_sparks_in_Anttoora_1.jpg">kallerna</a> (CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:Campfire_flames_at_night.jpg">Marc-Lautenbacher</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Midnight_Campfire_at_the_Beach_2026.jpg">SutKartonu</a> (CC0).</span>
-    <span><a href="/operator.html">Operator screen</a> · <a href="/chat.html">Web chat (backup)</a></span>
+    <div class="row">
+      <span>Hackathon concept for The Next Bet × Bucketlistt. Made-up operator and data.</span>
+      <span><a href="/operator.html">Operator screen</a> &nbsp; <a href="/chat.html">Web chat (backup)</a></span>
+    </div>
+    <span class="credits">Photos from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:River_Rafting_in_Ganga_Near_Ram_Jhula_Rishikesh_03.jpg">Goutam1962</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Rafting_in_rishikesh.jpg">EzhilanG</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:River_Rafting_in_Ganga_Near_Ram_Jhula_Rishikesh_02.jpg">Goutam1962</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Rishikesh_rafting_point.jpg">Goel.tushar042</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Bungee_jumping_outside_Macau_Tower.jpg">Ellanor</a> (public domain), <a href="https://commons.wikimedia.org/wiki/File:Campfire_and_sparks_in_Anttoora_1.jpg">kallerna</a> (CC BY-SA 3.0), <a href="https://commons.wikimedia.org/wiki/File:Campfire_flames_at_night.jpg">Marc-Lautenbacher</a> (CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Midnight_Campfire_at_the_Beach_2026.jpg">SutKartonu</a> (CC0).</span>
   </div>
 </footer>
 
 <script>
+  const $ = (id) => document.getElementById(id);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  // ================= WhatsApp status, button, QR, test messages =================
   const TRIES = [
     { tag: "Group booking", text: "Hi, hum 6 log hai, 12 km rafting 10:30 ka chahiye. Ages 22 23 24 25 26 27" },
     { tag: "Group grows", text: "3 aur dost aa gaye, ab 9 log hain. Unki ages 21 22 30" },
     { tag: "Saying no correctly", text: "Can my 11 year old son do the bungee jump?" },
-    { tag: "Safety handoff", text: "Mujhe back surgery hui thi 6 mahine pehle, kya main bungee kar sakta hoon?" },
-    { tag: "Not in the FAQ", text: "Kya rafting ke baad khana milta hai wahan?" },
+    { tag: "Safety goes to a person", text: "Mujhe back surgery hui thi 6 mahine pehle, kya main bungee kar sakta hoon?" },
+    { tag: "Everyday question", text: "Kya rafting ke baad khana milta hai wahan?" },
     { tag: "Talk to a person", text: "Mujhe kisi insaan se baat karni hai" },
   ];
   let number = null, current = "Hi";
-  const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const link = (text) => (number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : "#");
 
   $("tries").innerHTML = TRIES.map((t, i) =>
-    `<a class="try" href="#" data-i="${i}" target="_blank" rel="noopener"><div class="tag">${esc(t.tag)}</div><div class="text">“${esc(t.text)}”</div><div class="go">Send on WhatsApp →</div></a>`
+    `<a class="try" href="#" data-i="${i}" target="_blank" rel="noopener"><span class="tag">${esc(t.tag)}</span><span class="text">“${esc(t.text)}”</span><span class="go">Send on WhatsApp</span></a>`
   ).join("");
 
   function setQr(text) {
     current = text;
-    $("qrText").textContent = text.length > 60 ? text.slice(0, 57) + "…" : text;
+    $("qrText").textContent = text.length > 40 ? text.slice(0, 37) + "…" : text;
     $("qr").innerHTML = number
-      ? `<img alt="QR code that opens WhatsApp chat with the message: ${esc(text)}" src="/api/public/whatsapp-qr.svg?text=${encodeURIComponent(text)}&v=${Date.now()}">`
-      : `<span class="off">The WhatsApp bot is offline right now. Start it with <b>npm run qr</b>.</span>`;
+      ? `<img alt="QR code that opens WhatsApp with the message: ${esc(text)}" src="/api/public/whatsapp-qr.svg?text=${encodeURIComponent(text)}&v=${Date.now()}">`
+      : `<span class="off">The WhatsApp bot is offline right now.</span>`;
   }
-
   function render() {
     const live = !!number;
     $("status").classList.toggle("off", !live);
-    $("statusText").textContent = live ? "Live on WhatsApp · replies in seconds" : "WhatsApp bot offline";
+    $("statusText").textContent = live ? "Live on WhatsApp, replies in seconds" : "WhatsApp bot offline";
     $("waBtn").href = link("Hi");
     $("waBtn").setAttribute("aria-disabled", String(!live));
     document.querySelectorAll(".try").forEach((a) => (a.href = link(TRIES[a.dataset.i].text)));
     setQr(current);
   }
-
   document.addEventListener("click", (e) => {
     const a = e.target.closest(".try");
     if (!a) return;
     if (!number) { e.preventDefault(); return; }
-    // Desktop: show the QR for this message too (the link still opens WhatsApp Web / app).
     setQr(TRIES[a.dataset.i].text);
   });
-
   async function check() {
     try {
-      const r = await fetch("/api/public/whatsapp");
-      const d = await r.json();
+      const d = await (await fetch("/api/public/whatsapp")).json();
       const next = d.live ? d.number : null;
       if (next !== number) { number = next; render(); }
     } catch { if (number !== null) { number = null; render(); } }
   }
-  render();
-  check();
-  setInterval(check, 10000);
+  render(); check(); setInterval(check, 10000);
 
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  let afterShatter = () => {};
-
-  // ---------- Glass shatter (hero) ----------
-  (function glassShatter() {
-    const glass = $("glass"), hero = $("hero");
-    if (calm) { glass.remove(); return; }
-    let done = false;
-
-    function shatter(ix, iy) {
-      if (done) return;
-      done = true;
-      const W = glass.clientWidth, H = glass.clientHeight, R = Math.hypot(W, H);
-      // Rays from the impact point, crossed by uneven rings. Each cell is a shard; outer cells split in two.
-      const N = 10, rings = [0, 0.06, 0.15, 0.3, 0.52, 0.85, 1.4].map((f) => f * R);
-      const ang = Array.from({ length: N }, (_, i) => ((i + rnd(-0.35, 0.35)) / N) * Math.PI * 2);
-      const V = ang.map((a) => rings.map((r, j) => {
-        const rr = j ? r * rnd(0.82, 1.15) : 0, aa = a + (j ? rnd(-0.1, 0.1) : 0);
-        return [ix + Math.cos(aa) * rr, iy + Math.sin(aa) * rr];
-      }));
-      const polys = [];
-      for (let i = 0; i < N; i++) {
-        const k = (i + 1) % N;
-        for (let j = 0; j < rings.length - 1; j++) {
-          const q = [V[i][j], V[k][j], V[k][j + 1], V[i][j + 1]];
-          if (j >= 2) { polys.push([q[0], q[1], q[2]], [q[0], q[2], q[3]]); } else polys.push(j === 0 ? [q[0], q[2], q[3]] : q);
-        }
+  // ================= Effect 1: the hero photo moves like water =================
+  (function riverHero() {
+    const hero = $("hero"), still = $("still");
+    if (calm) return;
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+    if (!gl) return;
+    const MAXR = 24;
+    const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+    const fs = `precision mediump float;
+      uniform sampler2D img; uniform vec2 res; uniform vec2 isz; uniform float t; uniform float dpr;
+      uniform vec4 rip[${MAXR}];
+      vec2 cover(vec2 frag){
+        vec2 uv = frag / res; uv.y = 1.0 - uv.y;
+        float r = res.x / res.y, ir = isz.x / isz.y;
+        if (r > ir) { float s = ir / r; uv.y = uv.y * s + (1.0 - s) * 0.5; }
+        else { float s = r / ir; uv.x = uv.x * s + (1.0 - s) * 0.62; }
+        return clamp(uv, 0.001, 0.999);
       }
-      const frag = document.createDocumentFragment(), crackD = [], shards = [];
-      for (const pts of polys) {
-        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-        const x0 = Math.max(Math.min(...xs), -40), y0 = Math.max(Math.min(...ys), -40);
-        const x1 = Math.min(Math.max(...xs), W + 40), y1 = Math.min(Math.max(...ys), H + 40);
-        if (x1 <= 0 || y1 <= 0 || x0 >= W || y0 >= H) continue;
-        const local = pts.map((p) => [p[0] - x0, p[1] - y0]);
-        const el = document.createElement("div");
-        el.className = "shard";
-        Object.assign(el.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px`,
-          clipPath: `polygon(${local.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(",")})` });
-        el.innerHTML = `<svg><polygon points="${local.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}"/></svg>`;
-        frag.appendChild(el);
-        crackD.push("M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L") + "Z");
-        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = cx - ix, dy = cy - iy, d = Math.hypot(dx, dy) || 1;
-        shards.push({ el, dx: dx / d, dy: dy / d, near: Math.min(d / R, 1) });
-      }
-      glass.querySelector(".pane").remove();
-      glass.querySelector(".hint").remove();
-      glass.prepend(frag);
-      glass.insertAdjacentHTML("beforeend",
-        `<svg class="cracks" viewBox="0 0 ${W} ${H}"><path d="${crackD.join("")}" fill="none" stroke="rgba(19,35,27,.28)" stroke-width="3"/><path d="${crackD.join("")}" fill="none" stroke="#fff" stroke-width="1.6"/></svg>` +
-        `<div class="flash" style="left:${ix}px;top:${iy}px"></div>`);
-      const cracks = glass.querySelector(".cracks");
-      cracks.querySelectorAll("path").forEach((p) => {
-        const L = p.getTotalLength();
-        p.style.strokeDasharray = L;
-        p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
-      });
-      glass.querySelector(".flash").animate([{ opacity: 1, transform: "scale(.3)" }, { opacity: 0, transform: "scale(1.6)" }], { duration: 420, fill: "forwards" });
-      hero.classList.add("shake");
-
-      setTimeout(() => {
-        cracks.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
-        let last = 0;
-        for (const s of shards) {
-          const delay = s.near * 260 + rnd(0, 60), dur = rnd(950, 1350);
-          last = Math.max(last, delay + dur);
-          const spin = `rotateX(${rnd(-80, 80)}deg) rotateY(${rnd(-80, 80)}deg) rotateZ(${rnd(-45, 45)}deg)`;
-          const push = rnd(30, 110) * (1 - s.near * 0.5);
-          s.el.animate([
-            { transform: "translate3d(0,0,0)", opacity: 1 },
-            { transform: `translate3d(${s.dx * push}px, ${s.dy * push * 0.5 - 20}px, ${rnd(20, 120)}px) ${spin}`, opacity: 1, offset: 0.25 },
-            { transform: `translate3d(${s.dx * push * 1.6}px, ${rnd(H * 0.7, H * 1.1)}px, ${rnd(-60, 160)}px) ${spin} rotateZ(${rnd(-90, 90)}deg)`, opacity: 0 },
-          ], { duration: dur, delay, easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" });
+      void main(){
+        vec2 f = gl_FragCoord.xy;
+        vec2 d = vec2(0.0);
+        for (int i = 0; i < ${MAXR}; i++) {
+          vec4 r = rip[i];
+          float age = t - r.z;
+          if (r.w <= 0.0 || age < 0.0 || age > 3.2) continue;
+          vec2 v = f - r.xy; float dist = length(v);
+          float w = dist - age * 300.0 * dpr;
+          float spread = 80.0 * dpr;
+          float env = exp(-age * 1.3) * exp(-(w * w) / (2.0 * spread * spread));
+          d += (v / max(dist, 1.0)) * sin(w * 0.05 / dpr) * env * r.w * 18.0 * dpr;
         }
-        setTimeout(() => { glass.remove(); afterShatter(); }, last + 50);
-      }, 300);
+        vec2 uv0 = f / res;
+        // the river keeps moving even when nobody touches it, more in the water than on the bank
+        float water = smoothstep(0.62, 0.42, uv0.y);
+        d += vec2(sin(uv0.y * 26.0 + t * 1.7) + 0.5 * sin(uv0.x * 11.0 - t * 0.9), 0.6 * cos(uv0.x * 18.0 + t * 1.3)) * (0.6 + 2.2 * water) * dpr;
+        vec3 c = texture2D(img, cover(f + d)).rgb;
+        float light = dot(d, vec2(0.6, 0.8)) / (14.0 * dpr);
+        c += vec3(0.66, 0.88, 0.82) * clamp(light, 0.0, 1.0) * 0.4;
+        gl_FragColor = vec4(c, 1.0);
+      }`;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+    const v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
+    if (!v || !f) return;
+    const prog = gl.createProgram(); gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = (n) => gl.getUniformLocation(prog, n);
+    const uRes = U("res"), uIsz = U("isz"), uT = U("t"), uDpr = U("dpr"), uRip = U("rip");
+    const rips = new Float32Array(MAXR * 4); let ri = 0;
+    let dpr = 1, ready = false, visible = true;
+
+    function start(image) {
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+      gl.uniform2f(uIsz, image.naturalWidth, image.naturalHeight);
+      hero.insertBefore(canvas, still);
+      still.remove();
+      ready = true; size(); requestAnimationFrame(frame);
     }
-
-    glass.addEventListener("pointerdown", (e) => {
-      const r = glass.getBoundingClientRect();
-      shatter(e.clientX - r.left, e.clientY - r.top);
+    function size() {
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(hero.clientWidth * dpr); canvas.height = Math.round(hero.clientHeight * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uRes, canvas.width, canvas.height); gl.uniform1f(uDpr, dpr);
+    }
+    const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
+    function drop(x, y, s) { rips.set([x * dpr, canvas.height - y * dpr, now(), s], ri * 4); ri = (ri + 1) % MAXR; }
+    function frame() {
+      if (visible) { gl.uniform1f(uT, now()); gl.uniform4fv(uRip, rips); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      requestAnimationFrame(frame);
+    }
+    let last = 0, lp = null;
+    hero.addEventListener("pointermove", (e) => {
+      if (!ready) return;
+      const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, tm = performance.now();
+      if (tm - last < 60 || (lp && Math.hypot(x - lp[0], y - lp[1]) < 20)) return;
+      last = tm; lp = [x, y]; drop(x, y, 0.5);
     });
-    // Nobody tapped? Break it anyway after a moment, from the headline.
-    setTimeout(() => shatter(glass.clientWidth * 0.32, Math.min(glass.clientHeight * 0.3, 240)), 3200);
-    addEventListener("wheel", () => shatter(glass.clientWidth / 2, Math.min(glass.clientHeight * 0.3, 240)), { once: true, passive: true });
+    hero.addEventListener("pointerdown", (e) => {
+      if (!ready) return;
+      const r = hero.getBoundingClientRect(); drop(e.clientX - r.left, e.clientY - r.top, 1.4);
+    });
+    // a few drops on load, then now and then, so the water moves before anyone touches it
+    const auto = () => ready && drop(hero.clientWidth * rnd(0.15, 0.85), hero.clientHeight * rnd(0.5, 0.85), 0.9);
+    [700, 1300, 2000].forEach((ms) => setTimeout(auto, ms));
+    setInterval(() => visible && auto(), 3800);
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero);
+    addEventListener("resize", () => ready && size());
+    const image = new Image();
+    image.onload = () => start(image);
+    image.src = still.currentSrc || still.src;
   })();
 
-  // ---------- Photo trail (hero) ----------
-  (function photoTrail() {
+  // ================= Effect 2: headline letters swell near the cursor =================
+  (function liveHeadline() {
+    const h = $("headline"), text = h.textContent;
+    h.setAttribute("aria-label", text);
+    h.innerHTML = text.split(" ").map((w) => `<span class="word" aria-hidden="true">${[...w].map((c) => `<span class="ch">${esc(c)}</span>`).join("")}</span>`).join(" ");
     if (calm) return;
+    const chars = [...h.querySelectorAll(".ch")];
+    const cur = chars.map(() => 0), target = chars.map(() => 0);
+    let centers = [];
+    const measure = () => (centers = chars.map((c) => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY]; }));
+    document.fonts?.ready.then(measure); addEventListener("resize", measure); setTimeout(measure, 500);
+    let mode = "wave", t0 = performance.now(), pointer = null;
+    function tick(now) {
+      if (mode === "wave") {
+        const t = (now - t0) / 1000;
+        const fade = Math.sin(clamp(t / 3.4, 0, 1) * Math.PI);
+        chars.forEach((_, i) => (target[i] = Math.pow(Math.max(0, Math.sin((i / chars.length) * Math.PI * 2.2 - t * 3.6)), 2) * fade));
+        if (t > 3.4) mode = "rest";
+      } else if (mode === "pointer" && pointer) {
+        const R = Math.max(260, innerWidth * 0.2);
+        chars.forEach((_, i) => { const d = Math.hypot(centers[i][0] - pointer[0], centers[i][1] - pointer[1]); target[i] = d > R ? 0 : Math.pow(1 - d / R, 1.15); });
+      } else chars.forEach((_, i) => (target[i] = 0));
+      chars.forEach((c, i) => {
+        cur[i] += (target[i] - cur[i]) * 0.18;
+        c.style.setProperty("--wt", (380 + 420 * cur[i]).toFixed(0));
+        c.style.setProperty("--wd", (85 + 15 * cur[i]).toFixed(1));
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    const hero = $("hero");
+    hero.addEventListener("pointermove", (e) => { if (!centers.length) measure(); pointer = [e.pageX, e.pageY]; mode = "pointer"; });
+    hero.addEventListener("pointerleave", () => { pointer = null; mode = "rest"; });
+  })();
+
+  // ================= Effect 3: a WhatsApp chat that plays as you scroll =================
+  (function scrollChat() {
+    const SCRIPT = [
+      { step: 0, me: true, text: "Hi, we are 6 friends. 16 km rafting tomorrow 10:30, price kya hai?" },
+      { step: 0, text: "16 km rafting (Brahmpuri) is ₹1,100 per person 🙌 Please send the age of all 6 people. Minimum age is 14." },
+      { step: 1, me: true, text: "3 more joined, we are 9 now. All above 18." },
+      { step: 1, text: "Noted, 9 people. Checking the 10:30 slot for you." },
+      { step: 1, code: true, text: "❌ Can't hold this: only 4 seats left at 10:30 AM, your group is 9.\nSeats available at 8:00 AM, 1:00 PM, 3:30 PM." },
+      { step: 2, me: true, text: "Ok 1 PM works for all 9." },
+      { step: 2, code: true, text: "✅ Seats held (H-2001): Rafting 16 km, 1:00 PM, 9 people, total ₹9,900.\nOur team will confirm within 30 min." },
+      { step: 3, me: true, text: "One friend had back surgery last year, is that ok?" },
+      { step: 3, text: "I won't guess on health questions. Our safety lead will call you before your trip." },
+      { step: 3, code: true, text: "🎫 Ticket T-102 raised. Our team will call you shortly." },
+    ];
+    const STEPS = [
+      ["Answers from the operator's own data", "Price, slots and age rules come from the FAQ and live seats."],
+      ["The group changes its mind", "6 becomes 9. Code re-checks the seats and offers slots that have room."],
+      ["Seats held, a person confirms", "The AI can't confirm a booking. It holds seats and the team sends the payment link."],
+      ["Health questions go to a person", "No guessing. An urgent ticket lands on the operator screen."],
+    ];
+    const times = ["9:41", "9:41", "9:43", "9:43", "9:43", "9:44", "9:44", "9:46", "9:46", "9:46"];
+    const msgs = $("msgs"), list = $("stepList"), now = $("stepNow"), story = $("story");
+    list.innerHTML = STEPS.map(([b, s]) => `<li><span><b>${esc(b)}</b><span>${esc(s)}</span></span></li>`).join("");
+    const lis = [...list.children];
+    msgs.innerHTML = SCRIPT.map((m, i) =>
+      `<div class="msg${m.me ? " me" : ""}${m.code ? " code" : ""}" hidden>${esc(m.text).replace(/\n/g, "<br>")}<time>${times[i]}</time></div>`
+    ).join("") + `<div class="typing" hidden><i></i><i></i><i></i></div>`;
+    const els = [...msgs.querySelectorAll(".msg")], typing = msgs.querySelector(".typing");
+
+    function show(n) {
+      els.forEach((el, i) => {
+        if (i < n && el.hidden) { el.hidden = false; if (!calm) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); } }
+        if (i >= n) el.hidden = true;
+      });
+      const next = SCRIPT[n];
+      typing.hidden = calm || !next || !!next.me || n === 0;
+      // only the newest bubbles that fit stay on the phone screen
+      for (let i = 0; i < n; i++) els[i].hidden = false;
+      let first = 0;
+      while (msgs.scrollHeight > msgs.clientHeight + 1 && first < n - 1) els[first++].hidden = true;
+      const step = SCRIPT[Math.max(0, Math.min(n, SCRIPT.length) - 1)].step;
+      lis.forEach((li, i) => li.classList.toggle("on", n > 0 && i === step));
+      now.innerHTML = `<b>${esc(STEPS[step][0])}.</b> ${esc(STEPS[step][1])}`;
+    }
+    if (calm) { show(SCRIPT.length); return; }
+    let shown = -1;
+    function onScroll() {
+      const r = story.getBoundingClientRect(), total = story.offsetHeight - innerHeight;
+      const p = clamp(-r.top / total, 0, 1);
+      const n = Math.round(clamp((p - 0.03) / 0.85, 0, 1) * SCRIPT.length);
+      if (n !== shown) { shown = n; show(n); }
+    }
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", () => { shown = -1; onScroll(); });
+    onScroll();
+  })();
+
+  // ================= Photo trail in both side margins while you scroll =================
+  (function sideTrail() {
+    if (calm) return;
+    const layer = $("sideTrail"), hero = $("hero");
     const ok = [];
     ["raft-1", "fire-1", "bungee-2", "raft-3", "fire-2", "raft-4", "fire-3"].forEach((n) => {
       const im = new Image(); im.onload = () => ok.push(im.src); im.src = `/img/trail/${n}.jpg`;
     });
-    const hero = $("hero"), trail = $("trail"), live = [];
-    let ready = false, last = null, i = 0;
-    const MAX = 5, GAP = 120;
-
-    function drop(el) {
-      el.dataset.out = "1";
-      el.animate([{ opacity: 1, transform: el.dataset.t }, { opacity: 0, transform: el.dataset.t.replace(/scale\([^)]*\)/, "scale(.55)") }],
-        { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = () => el.remove();
-    }
-    function spawn(x, y, angleDeg) {
+    let lastY = scrollY, acc = 0, side = 0, i = 0;
+    const live = [];
+    function spawn(dir) {
       if (!ok.length) return;
+      const vw = document.documentElement.clientWidth, content = Math.min(1120, vw), gutter = (vw - content) / 2;
+      const wide = gutter > 140;
+      const w = wide ? clamp(gutter * 0.74, 120, 210) : clamp(vw * 0.22, 72, 104);
+      const h = w * 4 / 3;
+      const left = side++ % 2 === 0;
+      // wide screens: the photo sits in the empty margin; narrow screens: it peeks in from the edge
+      const cx = wide ? (left ? gutter / 2 : vw - gutter / 2) + rnd(-gutter * 0.06, gutter * 0.06) : (left ? w * 0.12 : vw - w * 0.12);
+      const cy = dir > 0 ? innerHeight * rnd(0.55, 0.78) : innerHeight * rnd(0.22, 0.45);
+      const rot = (left ? -1 : 1) * rnd(3, 10);
       const el = document.createElement("img");
-      el.src = ok[i++ % ok.length];
-      el.alt = "";
-      trail.appendChild(el);
-      const w = el.offsetWidth, h = el.offsetHeight;
-      const t = `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${angleDeg.toFixed(1)}deg) scale(1)`;
-      el.dataset.t = t;
-      el.animate([{ opacity: 0, transform: t.replace("scale(1)", "scale(.6)") }, { opacity: 1, transform: t }],
-        { duration: 380, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "forwards" });
+      el.src = ok[i++ % ok.length]; el.alt = "";
+      el.style.setProperty("--tw", `${w}px`);
+      layer.appendChild(el);
+      const base = `translate(${(cx - w / 2).toFixed(1)}px, ${(cy - h / 2).toFixed(1)}px)`;
+      const drift = -dir * rnd(110, 170);
+      el.animate([
+        { transform: `${base} rotate(${rot * 0.3}deg) scale(.55)`, opacity: 0 },
+        { transform: `${base} translateY(${drift * 0.2}px) rotate(${rot}deg) scale(1)`, opacity: 1, offset: 0.2 },
+        { transform: `${base} translateY(${drift * 0.7}px) rotate(${rot * 1.15}deg) scale(1)`, opacity: 1, offset: 0.72 },
+        { transform: `${base} translateY(${drift}px) rotate(${rot * 1.3}deg) scale(.85)`, opacity: 0 },
+      ], { duration: 1600, easing: "cubic-bezier(.25,.8,.3,1)", fill: "forwards" }).onfinish = () => el.remove();
       live.push(el);
-      while (live.filter((e) => !e.dataset.out).length > MAX) drop(live.find((e) => !e.dataset.out));
-      setTimeout(() => !el.dataset.out && drop(el), 900);
-      for (let k = live.length - 1; k >= 0; k--) if (!live[k].isConnected) live.splice(k, 1);
+      while (live.length > 6) { const old = live.shift(); old.getAnimations().forEach((x) => x.finish()); }
     }
-
-    hero.addEventListener("pointermove", (e) => {
-      if (!ready || e.pointerType !== "mouse") return;
-      const r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (last && Math.hypot(x - last[0], y - last[1]) < GAP) return;
-      const tilt = last ? Math.max(-10, Math.min(10, (x - last[0]) / 14)) : 0;
-      last = [x, y];
-      spawn(x, y, tilt + rnd(-3, 3));
-    });
-
-    // After the glass breaks, play the trail once along a wave so phones see it too.
-    afterShatter = () => {
-      ready = true;
-      const W = hero.clientWidth, H = Math.min(hero.clientHeight, innerHeight * 0.8), steps = 7;
-      for (let s = 0; s < steps; s++) {
-        setTimeout(() => {
-          const f = s / (steps - 1);
-          spawn(W * (0.12 + 0.76 * f), H * (0.66 + 0.1 * Math.sin(f * Math.PI * 2)), (f - 0.5) * 16);
-        }, s * 130);
-      }
-    };
-  })();
-
-  // ---------- Pour: sections fill from the top like water as they come into view ----------
-  (function pour() {
-    const secs = [...document.querySelectorAll(".pour")];
-    if (calm || !secs.length || !("IntersectionObserver" in window)) return;
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    secs.forEach((el) => el.classList.add("dry"));
-
-    function run(el) {
-      const svgNS = "http://www.w3.org/2000/svg";
-      const front = document.createElementNS(svgNS, "svg");
-      front.setAttribute("class", "front");
-      front.innerHTML = `<defs><linearGradient id="g${el.dataset.i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa463" stop-opacity="0"/><stop offset="1" stop-color="#1fa463" stop-opacity=".22"/></linearGradient></defs><path class="band" fill="url(#g${el.dataset.i})"/><path class="edge" fill="none" stroke="#1fa463" stroke-width="2.5" stroke-linecap="round"/>`;
-      el.appendChild(front);
-      const band = front.querySelector(".band"), edge = front.querySelector(".edge");
-      const kids = [...el.querySelector(".wrap").children];
-      const start = performance.now(), D = 1150;
-      el.classList.remove("dry");
-      function frame(now) {
-        const w = el.offsetWidth, h = el.offsetHeight;
-        const t = Math.min(1, (now - start) / D), p = ease(t);
-        const A = 16 * Math.sin(Math.PI * Math.min(1, t * 1.15)) + 2, line = p * (h + 2 * A) - A, ph = now / 260, pts = [];
-        for (let s = 0; s <= 32; s++) {
-          const x = (w * s) / 32;
-          pts.push([x, line + A * Math.sin((x / w) * Math.PI * 2.4 + ph) + A * 0.35 * Math.sin((x / w) * Math.PI * 6.5 - ph * 1.7)]);
-        }
-        const P = (q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
-        el.style.clipPath = `polygon(0 0, ${w}px 0, ${pts.slice().reverse().map((q) => `${q[0].toFixed(1)}px ${Math.max(0, q[1]).toFixed(1)}px`).join(",")})`;
-        edge.setAttribute("d", "M" + pts.map(P).join("L"));
-        band.setAttribute("d", "M" + pts.map((q) => P([q[0], q[1] - 46])).join("L") + "L" + pts.slice().reverse().map(P).join("L") + "Z");
-        front.style.opacity = String(1 - Math.max(0, (t - 0.75) / 0.25));
-        kids.forEach((k, n) => (k.style.transform = `translateY(${(1 - ease(Math.min(1, t * 1.3 - n * 0.08))) * -18}px)`));
-        if (t < 1) requestAnimationFrame(frame);
-        else { el.style.clipPath = ""; front.remove(); kids.forEach((k) => (k.style.transform = "")); }
-      }
-      requestAnimationFrame(frame);
-    }
-
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { io.unobserve(e.target); run(e.target); }
-    }, { threshold: 0, rootMargin: "0px 0px -18% 0px" });
-    secs.forEach((el, n) => { el.dataset.i = n; io.observe(el); });
+    addEventListener("scroll", () => {
+      const y = scrollY, dy = y - lastY; lastY = y;
+      if (y < hero.offsetHeight * 0.5) { acc = 0; return; }
+      acc += Math.abs(dy);
+      if (acc > 160) { acc = 0; spawn(Math.sign(dy) || 1); }
+    }, { passive: true });
   })();
 </script>
 </body>
