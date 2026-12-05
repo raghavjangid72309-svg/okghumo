@@ -2,8 +2,8 @@
 
 Hackathon concept for **The Next Bet × Bucketlistt: The Saturday Rush**.
 
-> **Concept demo.** "Ganga Rapids Adventures" is a made-up operator. Its slots, prices, customers
-> and the desk phone number are invented. No real payments. Customer numbers in the seed data
+> *Concept demo.* "Ganga Rapids Adventures" is a made-up operator. Its slots, prices, customers.
+> and the desk phone number are invented. No real payments. Customer numbers in the seed data.
 > (`919000000xxx`) are fake and the bot never messages them on WhatsApp.
 
 On a busy Saturday, an adventure operator gets dozens of WhatsApp enquiries and missed calls at once.
