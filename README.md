@@ -12,7 +12,7 @@ RushDesk answers them on WhatsApp and never promises what isn't available.
 ## What it does
 
 - **Answers on WhatsApp** in English, Hinglish or Hindi, from the operator's own FAQ (`data/knowledge.md`).
-- **The AI talks, code decides.** Seats, age, weight and cancelled slots are checked by code before
+- **The AI talks, code decides.** Seats,  age, weight and cancelled slots are checked by code before
   anything is held. A group of 6 that becomes 9 gets real alternatives, not a guess.
 - **Knows the customer.** Looks up a (demo) Bucketlistt profile: past trips, tier, preferences, today's booking.
   Remembers each chat, so the second chat doesn't start from zero.
