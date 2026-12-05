@@ -39,7 +39,7 @@ const AUTH_DIR = "wa-auth"; // login session is saved here; delete it to log out
 const QR_FILE = "whatsapp-qr.png";
 const allow = (process.env.WA_ALLOW || "").split(",").map((s) => s.trim()).filter(Boolean);
 const queues = new Map();
-const answeredCalls = new Set();
+const answeredCalls = new Map(); // call id -> when it was answered
 const handledCalls = new Set();
 const lastMissedMsg = new Map(); // caller -> time of the last missed-call message
 const sentByBot = new Set(); // ids of messages the bot sent, so it never answers itself
@@ -97,8 +97,11 @@ async function start() {
     for (const c of calls) {
       if (c.isGroup) continue;
       console.log(`📞 call ${c.id} from ${c.from}: ${c.status}`);
-      if (c.status === "accept") { answeredCalls.add(c.id); continue; }
-      const missed = c.status === "timeout" || c.status === "reject" || (c.status === "terminate" && !answeredCalls.has(c.id));
+      if (c.status === "accept") { answeredCalls.set(c.id, Date.now()); continue; }
+      // Declining on the phone reaches us as "accept" + "terminate" in the same second: that's a missed call too.
+      // A call counts as answered only if it lasted more than 5 seconds after "accept".
+      const talked = answeredCalls.has(c.id) && Date.now() - answeredCalls.get(c.id) > 5000;
+      const missed = c.status === "timeout" || c.status === "reject" || (c.status === "terminate" && !talked);
       if (!missed || handledCalls.has(c.id)) continue;
       handledCalls.add(c.id);
       const caller = await phoneForJid(c.from, c.callerPn); // real number, not the WhatsApp LID
