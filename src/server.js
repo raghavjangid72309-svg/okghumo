@@ -128,12 +128,14 @@ app.all("/api/hooks/missed-call", wrap(async (req, res) => {
   console.log(`📞 Missed-call hook hit: ${req.method} ${req.originalUrl.replace(/key=[^&]*/, "key=***")}`);
   const key = req.get("x-hook-key") || req.query.key;
   if (!process.env.MISSED_CALL_KEY || !safeEq(key, process.env.MISSED_CALL_KEY)) {
+    console.log(`   ❌ Call ignored: ${key ? "the key in the link does not match MISSED_CALL_KEY" : "no key in the link"}`);
     res.status(401);
     return { error: "unauthorised" };
   }
   const raw = req.body?.phone || req.body?.number || req.query.phone || req.query.number || "";
   // Forgiving about the automation app: "+9198…+9198…" (number inserted twice) or extra text -> first real number.
   const phone = [S.normPhone(raw), ...String(raw).split(/[^\d]*\+|[^\d+\s-]+/).map((t) => S.normPhone(t))].find((p) => /^\d{11,13}$/.test(p)) || S.normPhone(raw);
+  if (!/^\d{11,13}$/.test(phone)) console.log(`   ❌ Call ignored: no phone number in the link (got "${String(raw).slice(0, 30)}"), insert [call_number] with MacroDroid's Magic Text`);
   if (!/^\d{11,13}$/.test(phone)) throw new Error(`Not a phone number: "${String(raw).slice(0, 30)}" (private/unknown caller?)`);
   const event = String(req.body?.event || req.query.event || "missed").toLowerCase();
 
