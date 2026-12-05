@@ -100,7 +100,7 @@ async function start() {
       handledCalls.add(c.id);
       const caller = await phoneForJid(c.from, c.callerPn); // real number, not the WhatsApp LID
       if (allow.length && !allow.includes(caller.replace(/^wa:/, "").split("@")[0])) continue;
-      if (Date.now() - (lastMissedMsg.get(caller) || 0) < 10 * 60 * 1000) { console.log(`📵 Missed call from ${caller}: already messaged in the last 10 min`); continue; }
+      if (Date.now() - (lastMissedMsg.get(caller) || 0) < 2 * 60 * 1000) { console.log(`📵 Missed call from ${caller}: already messaged in the last 2 min`); continue; }
       lastMissedMsg.set(caller, Date.now());
       try {
         const res = await fetch(`${API}/api/internal/missed-call`, {
@@ -116,6 +116,14 @@ async function start() {
     }
   });
 
+  // Delivery receipts for the bot's own messages, so we can see if a reply reached the phone.
+  sock.ev.on("messages.update", (updates) => {
+    for (const { key, update } of updates) {
+      if (!key?.fromMe || !sentByBot.has(key.id) || update?.status == null) continue;
+      const st = { 2: "sent to WhatsApp", 3: "delivered to phone", 4: "read" }[update.status];
+      if (st) console.log(`   ✓ ${String(key.remoteJid).split("@")[0].replace(/\d(?=\d{2})/g, "x")}: ${st}`);
+    }
+  });
   sock.ev.on("messages.upsert", ({ messages, type }) => {
     for (const m of messages) {
       const jid = m.key.remoteJid || "";

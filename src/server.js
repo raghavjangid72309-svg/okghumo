@@ -100,7 +100,10 @@ const RING_WAIT_MS = Number(process.env.RING_WAIT_SECONDS || 20) * 1000;
 function sendMissedCall(phone, why) {
   clearTimeout(pendingRing.get(phone));
   pendingRing.delete(phone);
-  if (Date.now() - (lastHook.get(phone) || 0) < 10 * 60 * 1000) return { ok: true, skipped: "already messaged in the last 10 min" };
+  if (Date.now() - (lastHook.get(phone) || 0) < 2 * 60 * 1000) {
+    console.log(`📵 Phone-line missed call from ${phone}: skipped, already messaged in the last 2 min`);
+    return { ok: true, skipped: "already messaged in the last 2 min" };
+  }
   lastHook.set(phone, Date.now());
   const { text } = missedCall(phone, "whatsapp");
   console.log(`📵 Phone-line missed call from ${phone} (${why}): WhatsApp follow-up queued`);
