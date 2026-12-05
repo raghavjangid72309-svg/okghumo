@@ -132,7 +132,8 @@ app.all("/api/hooks/missed-call", wrap(async (req, res) => {
     return { error: "unauthorised" };
   }
   const raw = req.body?.phone || req.body?.number || req.query.phone || req.query.number || "";
-  const phone = S.normPhone(raw);
+  // Forgiving about the automation app: "+9198…+9198…" (number inserted twice) or extra text -> first real number.
+  const phone = [S.normPhone(raw), ...String(raw).split(/[^\d]*\+|[^\d+\s-]+/).map((t) => S.normPhone(t))].find((p) => /^\d{11,13}$/.test(p)) || S.normPhone(raw);
   if (!/^\d{11,13}$/.test(phone)) throw new Error(`Not a phone number: "${String(raw).slice(0, 30)}" (private/unknown caller?)`);
   const event = String(req.body?.event || req.query.event || "missed").toLowerCase();
 
