@@ -4,7 +4,7 @@
 # Lines starting with "#" and no "Slide" are notes like this one and are ignored.
 # Paste the Instagram reel link after "Reel:". It shows as a "Watch our reel" button on slide 3.
 
-Reel: https://www.instagram.com/reel/DglPD94zoz4/
+Reel: https://www.instagram.com/reel/DglPD94zoz4/?cnvx=bTc2bnFnZ3V6cmR5
 
 # Slide 1 · THE OPERATOR
 Title: We built for the desk staff
