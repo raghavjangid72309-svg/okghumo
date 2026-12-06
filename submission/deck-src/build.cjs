@@ -123,8 +123,9 @@ const start = (i) => { const d = SL[i]; const s = pres.addSlide({ masterName: "C
 {
   const [s, S] = start(2);
   if (REEL) {
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.05, y: 0.62, w: 2.45, h: 0.5, rectRadius: 0.25, fill: { color: "E8692E" }, line: { color: "E8692E" }, hyperlink: { url: REEL, tooltip: "Our reel on Instagram" }, objectName: nm("reel-btn") });
-    txt(s, [{ text: "▶  Watch our reel", options: { bold: true, fontSize: 14, color: "FFFFFF", hyperlink: { url: REEL, tooltip: "Our reel on Instagram" } } }], 7.05, 0.62, 2.45, 0.5, { align: "center", valign: "middle" });
+    txt(s, [{ text: "Our reel: ", options: { bold: true, fontSize: 10.5, color: "B4471A" } },
+      { text: REEL, options: { fontSize: 10.5, color: "0F5C3C", underline: true, hyperlink: { url: REEL, tooltip: "Our reel on Instagram" } } }],
+      3.6, 0.28, 5.9, 0.3, { align: "right" });
   }
   const caps = S[0].lines;
   const shots = [["shot-a.jpg", 0.5625], ["shot-b.jpg", 0.5625], ["shot-c.jpg", 0.5625], ["shot-d.jpg", 0.568]];

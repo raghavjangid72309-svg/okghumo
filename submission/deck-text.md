@@ -2,7 +2,7 @@
 # Change any text below, save, and ask Claude to "rebuild the deck". Keep the lines that start with
 # "# Slide", "Title:", "## " and "Big:" (those are the boxes). "- " is a bullet. "a | b" is a table row.
 # Lines starting with "#" and no "Slide" are notes like this one and are ignored.
-# Paste the Instagram reel link after "Reel:". It shows as a "Watch our reel" button on slide 3.
+# Paste the Instagram reel link after "Reel:". It shows as a plain link at the top right of slide 3.
 
 Reel: https://www.instagram.com/reel/DglPD94zoz4/?cnvx=bTc2bnFnZ3V6cmR5
 
