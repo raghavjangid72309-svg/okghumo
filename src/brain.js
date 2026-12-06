@@ -748,7 +748,7 @@ async function processMessage({ phone, channel, text, name }) {
   // No playful GIFs on serious topics either: keep only a plain photo.
   if (out.ticket) card = card && !/\.mp4$/.test(card.image) ? { image: card.image } : null;
   // First hello gets the operator's photo card, like a business welcome message.
-  if (!card && firstChat && !out.ticket) card = { image: "gif/welcome.mp4", voice: "audio/welcome.ogg", hint: true };
+  if (!card && firstChat && !out.ticket) card = { image: "gif/welcome.mp4", hint: true }; // no voice note (removed on request)
   const hinglish = (c.lang || "English") !== "English";
   const tail = card?.options ? [optionsText(card.options, hinglish)] : [];
   if (card?.options) c.lastOptions = card.options;
