@@ -3,6 +3,7 @@
 1. **Product link** (same as Round 2): https://rushdesk.onrender.com
 2. **GitHub repo:** https://github.com/raghavjangid72309-svg/okghumo (branch `main`; final commit before 9 am)
 3. **Final deck:** [`RushDesk-deck-V1.pptx`](RushDesk-deck-V1.pptx) and [`RushDesk-deck-V1.pdf`](RushDesk-deck-V1.pdf), 6 slides. The reel link is a "Watch our reel" button on slide 3.
+   - Reel: https://www.instagram.com/reel/DglPD94zoz4/
 
 To edit the deck text: change [`deck-text.md`](deck-text.md), then rebuild with
 `NODE_PATH=<pptxgenjs node_modules> node deck-src/build.cjs RushDesk-deck-V1.pptx deck-text.md`.
