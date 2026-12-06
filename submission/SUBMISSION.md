@@ -4,6 +4,7 @@
 2. **GitHub repo:** https://github.com/raghavjangid72309-svg/okghumo (branch `main`; final commit before 9 am)
 3. **Final deck:** [`RushDesk-deck-V1.pptx`](RushDesk-deck-V1.pptx) and [`RushDesk-deck-V1.pdf`](RushDesk-deck-V1.pdf), 6 slides. The reel link is written on slide 3, top right.
    - Reel: https://www.instagram.com/reel/DglPD94zoz4/?cnvx=bTc2bnFnZ3V6cmR5
+4. **Status sheet:** [status-sheet.md](status-sheet.md)
 
 To edit the deck text: change [`deck-text.md`](deck-text.md), then rebuild with
 `NODE_PATH=<pptxgenjs node_modules> node deck-src/build.cjs RushDesk-deck-V1.pptx deck-text.md`.
@@ -39,15 +40,7 @@ Every box is filled. Slide 1 says honestly that we have not interviewed an opera
 
 ## 4. Status sheet
 
-| Check | Status | Note |
-|---|---|---|
-| Answers enquiries for one operator, from its activities, slots and rules | ✓ | Made-up operator; 72 FAQ answers, slots and limits |
-| Never promises a slot or a price that isn't there | ✓ | Slots and totals are worked out by code before any hold. Earlier tonight the AI offered a group of 9 a 10+ discount; fixed in commit 2a59fe2 (tested: 9 people, no discount; 10 people, ₹1,100 off). Still being tested on more enquiries. |
-| Remembers each customer, and updates when they change their mind | ✓ | Tested: a group of 6 became 9 and seats were re-checked |
-| Hands safety, health and refund questions to a human | ✓ | Urgent ticket on the operator screen |
-| An operator screen: every enquiry, what was promised, what's open | ✓ | /operator.html: tickets, holds, missed calls, conversations |
-| Made-up operator and data only, no real numbers or payments | ◐ | Operator, slots, customers: made up. No payments. But the WhatsApp bot runs on our own real number (WhatsApp Business app) and replies to real people who message or call it. |
-| Bonus: groups, cancellations, voice or Hinglish | ◐ | Groups ✓, slot cancellation ✓, Hinglish/Hindi ✓, voice notes ✕ |
+See [status-sheet.md](status-sheet.md) (updated 6 Dec, 7 am, after live tests).
 
 ## 5. Reel (bonus)
 
