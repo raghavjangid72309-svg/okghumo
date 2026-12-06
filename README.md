@@ -9,7 +9,7 @@ Hackathon concept for **The Next Bet × Bucketlistt: The Saturday Rush**.
 On a busy Saturday, an adventure operator gets dozens of WhatsApp enquiries and missed calls at once.
 RushDesk answers them on WhatsApp and never promises what isn't available.
 
-## What it does
+## What it does 
 
 - **Answers on WhatsApp** in English, Hinglish or Hindi, from the operator's own FAQ (`data/knowledge.md`).
 - **The AI talks, code decides.** Seats,  age, weight and cancelled slots are checked by code before
