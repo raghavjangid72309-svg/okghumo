@@ -68,10 +68,12 @@ const phone = (s, f, x, y, h, cap, capW) => {
 // ---- read the editable text file ----
 const MD = require("fs").readFileSync(process.argv[3], "utf8");
 const SL = [];
+let REEL = "";
 for (const raw of MD.split("\n")) {
   const l = raw.trim();
   if (!l) continue;
   let m;
+  if ((m = l.match(/^Reel:\s*(\S*)/))) { REEL = m[1]; continue; }
   if ((m = l.match(/^# Slide\s+\d+\s*·\s*(.+)$/))) { SL.push({ kicker: m[1].trim(), title: "", secs: [] }); continue; }
   if (l.startsWith("#") && !l.startsWith("## ")) continue;
   const s = SL[SL.length - 1];
@@ -120,6 +122,10 @@ const start = (i) => { const d = SL[i]; const s = pres.addSlide({ masterName: "C
 // 3 · THE DEMO
 {
   const [s, S] = start(2);
+  if (REEL) {
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.05, y: 0.62, w: 2.45, h: 0.5, rectRadius: 0.25, fill: { color: "E8692E" }, line: { color: "E8692E" }, hyperlink: { url: REEL, tooltip: "Our reel on Instagram" }, objectName: nm("reel-btn") });
+    txt(s, [{ text: "▶  Watch our reel", options: { bold: true, fontSize: 14, color: "FFFFFF", hyperlink: { url: REEL, tooltip: "Our reel on Instagram" } } }], 7.05, 0.62, 2.45, 0.5, { align: "center", valign: "middle" });
+  }
   const caps = S[0].lines;
   const shots = [["shot-a.jpg", 0.5625], ["shot-b.jpg", 0.5625], ["shot-c.jpg", 0.5625], ["shot-d.jpg", 0.568]];
   const h = 3.05, top = 1.4, gap = 0.3;

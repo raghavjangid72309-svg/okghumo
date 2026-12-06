@@ -1,3 +1,14 @@
+# Final submission: RushDesk
+
+1. **Product link** (same as Round 2): https://rushdesk.onrender.com
+2. **GitHub repo:** https://github.com/raghavjangid72309-svg/okghumo (branch `main`; final commit before 9 am)
+3. **Final deck:** [`RushDesk-deck-V1.pptx`](RushDesk-deck-V1.pptx) and [`RushDesk-deck-V1.pdf`](RushDesk-deck-V1.pdf), 6 slides. The reel link is a "Watch our reel" button on slide 3.
+
+To edit the deck text: change [`deck-text.md`](deck-text.md), then rebuild with
+`NODE_PATH=<pptxgenjs node_modules> node deck-src/build.cjs RushDesk-deck-V1.pptx deck-text.md`.
+
+---
+
 # Round 2 submission: RushDesk (AI WhatsApp desk, concept)
 
 ## 1. Build
@@ -23,7 +34,7 @@ Record on the phone with the built-in screen recorder, in one take:
 ## 3. Deck V1
 
 `RushDesk-deck-V1.pdf`: 6 slides in the brief's order (operator, moment, demo, where AI stops, what broke, by 10 am).
-**Fill the 4 orange boxes with your own interview notes and a real quote.** If you haven't spoken to anyone, write that.
+Every box is filled. Slide 1 says honestly that we have not interviewed an operator yet.
 
 ## 4. Status sheet
 
