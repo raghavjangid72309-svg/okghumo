@@ -319,6 +319,8 @@ HARD RULES
 2. You can never confirm a booking. When the customer wants to book or change a booking, fill "booking_request".
    The booking system checks seats, age and weight and will add the result to your reply. So in "reply" do NOT say it is booked, held, available or refused, and do NOT predict the result (no seat counts, rafts, totals or discounts for this request): just say you're checking it. The system adds the exact result and total, including any group discount.
    Ask for anything missing first: activity, slot, number of people, age of EVERY person, and weight of every person for bungee.
+   Never change the activity the customer asked for (e.g. 16 km to 12 km): you may suggest another, but book it only after they say so.
+   Never choose a time for the customer. If their time was full and other times were offered, wait until they pick one: don't send booking_request with a time they didn't name.
    For a changed group size (e.g. 6 becomes 9), send booking_request again with the new total and all ages.
    To move or change an existing booking (including a cancelled-slot reschedule), set replaces_existing = true.
 3. Safety: apply the age/weight/medical rules exactly. If someone mentions pregnancy, heart, blood pressure, epilepsy, injury, surgery, alcohol, or any health issue you're not sure about: don't guess, don't say "it should be fine". Raise a ticket with reason "safety_question", urgent = true, and tell them our safety lead will call.
@@ -553,6 +555,19 @@ function movieQuizStep(c, pick) {
   };
 }
 
+// Which activity the customer named in this message, if any ("16 km", "Brahmpuri", "bungee").
+const ACT_WORDS = { raft12: /\b12\s*k(m|ms)?\b|shivpuri/i, raft16: /\b16\s*k(m|ms)?\b|brahmpuri/i, raft24: /\b24\s*k(m|ms)?\b|marine drive/i, bungee83: /bungee|bunjee|bungy/i };
+const namedActivities = (text) => Object.keys(ACT_WORDS).filter((k) => A[k] && ACT_WORDS[k].test(text));
+
+// Did the customer name this slot ("1 PM", "1:00", "8 baje", "13:00")? A bare "9" could be a group size, so it doesn't count.
+function saysTime(text, slot) {
+  const [h, m] = slot.split(":").map(Number);
+  const h12 = ((h + 11) % 12) + 1, mm = String(m).padStart(2, "0");
+  const hr = `(?:0?${h12}|${h})`;
+  const re = new RegExp(`(^|[^\\d])${hr}(?:[:.]${mm}|${m ? "" : "(?:[:.]00)?"}\\s*(?:am|pm|a\\.m|p\\.m|baje|bje|o'?clock|wala|vala|waala)\\b)`, "i");
+  return re.test(text);
+}
+
 export function handleIncoming(args) {
   const prev = queues.get(args.phone) || Promise.resolve();
   const next = prev.then(() => processMessage(args), () => processMessage(args));
@@ -578,6 +593,8 @@ async function processMessage({ phone, channel, text, name }) {
   // Language for the options line: a bare number says nothing, so keep the last one.
   if (!pick) c.lang = detectLanguage(text) || c.lang || null;
   S.addMessage(phone, channel, "customer", text);
+  const named = namedActivities(text);
+  if (named.length === 1) c.wantActivity = named[0];
   S.logEvent("message", `${c.name || phone}: ${text.slice(0, 120)}`, phone);
 
   // Missed-call movie quiz: A-D answers it. Any other message ends it and goes to the normal chat.
@@ -667,9 +684,31 @@ async function processMessage({ phone, channel, text, name }) {
       : "Done! 🙌 Your request is with the team. Meanwhile, start practising your best rafting pose 😎";
   }
 
+  // A full slot gave the customer other times: hold one only when the customer picked it (number or time),
+  // never because the AI chose it for them (e.g. they only sent ages).
+  const alts = c.pendingAlts;
+  if (out.booking_request && alts && !picked && alts.slots.includes(out.booking_request.slot) && !saysTime(text, out.booking_request.slot)) {
+    out.reply = (c.lang || "English") !== "English" ? "Thanks! 🙌 Bas ek cheez: kaunsa time chahiye aapko?" : "Thanks! 🙌 Just one thing: which time works for you?";
+    const n = out.booking_request.people, an = A[alts.activity]?.name || "";
+    card = { options: [...alts.slots.map((sl) => `Hold ${n ? n + " seats" : "seats"} at ${fmtSlot(sl)}, ${an}`), "Talk to a person"] };
+    out.booking_request = null;
+  }
+
+  // The AI may not switch the customer to another activity (e.g. 16 km -> 12 km) on its own: ask first.
+  const want = c.wantActivity, asked = out.booking_request?.activity;
+  if (asked && want && A[want] && A[asked] && asked !== want && !named.includes(asked)) {
+    out.booking_request = null;
+    const short = (k) => A[k].name.replace(/\s*\(.*\)/, "");
+    out.reply = (c.lang || "English") !== "English"
+      ? `Ek baar confirm kar do 🙂 Aapne *${short(want)}* bola tha. Wahi rakhein ya *${short(asked)}* karein?`
+      : `Quick check 🙂 You asked for *${short(want)}*. Keep that, or switch to *${short(asked)}*?`;
+    card = { options: [A[want].name, A[asked].name, "Talk to a person"] };
+  }
+
   // booking (code decides)
   if (out.booking_request) {
     const r = placeHold(phone, out.booking_request);
+    c.pendingAlts = null;
     const a = A[out.booking_request.activity];
     if (r.booking) {
       notes.push(
@@ -692,6 +731,7 @@ async function processMessage({ phone, channel, text, name }) {
           image: "gif/full.mp4",
           options: [...r.alternatives.slice(0, 3).map((s) => `Hold ${n ? n + " seats" : "seats"} at ${fmtSlot(s)}, ${a.name}`), "Talk to a person"],
         };
+        c.pendingAlts = { slots: r.alternatives.slice(0, 3), activity: out.booking_request.activity };
       }
     } else if (r.missing.length) {
       notes.push(`📝 To hold seats I still need: ${r.missing.join(", ")}.`);
