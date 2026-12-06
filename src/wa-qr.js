@@ -179,13 +179,18 @@ async function deliverOutbox() {
     const res = await fetch(`${API}/api/internal/outbox`, { headers: { "x-internal-key": KEY } });
     if (!res.ok) return;
     for (const item of await res.json()) {
-      const jid = toJid(item.phone);
+      let jid = toJid(item.phone);
       let sent;
       // Phone-line callers may not have WhatsApp: say so in the log instead of failing silently.
+      // onWhatsApp() leaves numbers without WhatsApp out of its list, so an empty list means "not on WhatsApp".
       if (jid.endsWith("@s.whatsapp.net")) {
-        const [check] = await currentSock.onWhatsApp(jid).catch(() => [null]);
-        if (check && !check.exists) { console.log(`⚠️ ${item.phone} is not on WhatsApp, message not sent`); continue; }
+        const found = await currentSock.onWhatsApp(jid).catch(() => null);
+        if (Array.isArray(found) && !found.some((r) => r?.exists)) console.log(`⚠️ ${item.phone} does not look like a WhatsApp number, trying anyway`);
+        // Newer WhatsApp accounts are reached through their LID; send there when we know it.
+        const lid = await currentSock.signalRepository?.lidMapping?.getLIDForPN?.(jid).catch(() => null);
+        if (lid) jid = bareJid(lid);
       }
+      try {
       // Photo card: the reply rides along as the caption. Very long replies go as a separate text.
       const photo = item.image && !item.image.includes("..") ? (() => { try { return readFileSync(IMG_DIR + item.image); } catch { return null; } })() : null;
       // .mp4 files are short silent loops: WhatsApp plays them like a GIF.
@@ -201,7 +206,10 @@ async function deliverOutbox() {
       if (sticker) { const s = await currentSock.sendMessage(jid, { sticker }); if (s?.key?.id) sentByBot.add(s.key.id); }
       const voice = readSafe(PUBLIC_DIR, item.voice);
       if (voice) { const v = await currentSock.sendMessage(jid, { audio: voice, ptt: true, mimetype: "audio/ogg; codecs=opus" }); if (v?.key?.id) sentByBot.add(v.key.id); }
-      console.log(`🤖 -> ${item.phone}: ${item.text.slice(0, 80)}${item.text.length > 80 ? "…" : ""}`);
+      console.log(`🤖 -> ${item.phone}${jid.endsWith("@lid") ? " (via LID)" : ""}: ${item.text.slice(0, 80)}${item.text.length > 80 ? "…" : ""}`);
+      } catch (err) {
+        console.error(`❌ Could not send to ${item.phone}: ${err.message}`);
+      }
     }
   } catch (err) {
     console.error("Outbox error:", err.message);
